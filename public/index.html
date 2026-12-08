@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e9f6e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BeBetter">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+<title>BeBetter</title>
+<meta name="claude:search" content="BeBetter is a daily self-improvement app for Muslims: a habit tracker, the five daily prayers checklist, a verse of the Quran each day, a tasbih counter, a collection of Quranic duas, a focus timer and a weekly review with reflection prompts. It has a sleek glossy glass look with animated check-offs, switchable colour palettes and light or dark mode, like a minimalist habit, prayer and pomodoro app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Amiri+Quran&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--a2)"/><stop offset="1" style="stop-color:var(--a)"/></linearGradient></defs></svg>
+<div class="wrap">
+<header>
+ <div><div class="brand"><div class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></div>BeBetter</div><h1 id="greet">Assalamu alaikum</h1></div>
+ <div class="dates"><div id="gdate"></div><div id="hdate"></div></div>
+</header>
+
+<section class="view" id="v-today">
+ <div class="grid">
+  <div class="col">
+   <div class="card"><div class="sum">
+    <div class="ring"><svg viewBox="0 0 160 160"><circle class="tr" cx="80" cy="80" r="64"/><circle class="fg" id="ringfg" cx="80" cy="80" r="64"/></svg><b><span id="pct">0%</span><small>today</small></b></div>
+    <div class="stats" id="stats"></div>
+   </div></div>
+   <div class="card">
+    <div class="ch"><h2>Verse of the day</h2></div>
+    <div id="verse"><p class="ar" id="var" lang="ar"></p><p class="en" id="ven"></p></div>
+    <div class="ref"><span id="vref"></span><div><button class="ghost" id="vnext">Another verse</button><button class="ghost" id="vcopy">Copy</button></div></div>
+   </div>
+  </div>
+  <div class="col">
+   <div class="card" id="salahcard">
+    <div class="ch"><h2>Salah</h2><span class="sub" id="scount"></span></div>
+    <div class="rows" id="salah"></div>
+   </div>
+   <div class="card">
+    <div class="ch"><h2>Habits</h2><button class="ghost" id="hedit">Edit</button></div>
+    <div class="rows" id="habits"></div>
+    <form class="add" id="hadd"><input id="hname" maxlength="40" placeholder="Add a habit, e.g. Read 10 pages" autocomplete="off" aria-label="New habit"><button class="btn">Add</button></form>
+    <p class="note" id="snote" hidden>Showing sample history so you can see streaks. Clear it in Theme.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="view" id="v-dhikr" hidden>
+ <div class="grid">
+  <div class="col"><div class="card stick">
+   <div class="ch"><h2>Tasbih</h2><span class="sub" id="ttoday"></span></div>
+   <div class="chips" id="tmodes"></div>
+   <div class="tas">
+    <p class="ar" id="tar" lang="ar"></p>
+    <div><strong id="ttr"></strong> <span class="sub" id="tmean"></span></div>
+    <button class="bead" id="bead" aria-label="Count one"><svg viewBox="0 0 200 200"><circle class="tr" cx="100" cy="100" r="94"/><circle class="fg" id="tring" cx="100" cy="100" r="94"/></svg><span class="core"><b id="tn">0</b><small id="tof">of 33</small></span></button>
+    <div class="phase" id="tphase"></div>
+    <div class="trow"><div class="seg" id="ttarget"><button data-t="33">33</button><button data-t="100">100</button></div><button class="ghost" id="treset">Reset</button></div>
+    <p class="sub" style="margin:4px 0 0">Tap the bead, or press the space bar.</p>
+   </div>
+  </div></div>
+  <div class="col"><div class="card">
+   <div class="ch"><h2>Duas from the Quran</h2><span class="sub" id="dcount"></span></div>
+   <div class="chips" id="dcats"></div>
+   <div id="duas"></div>
+  </div></div>
+ </div>
+</section>
+
+<section class="view" id="v-focus" hidden>
+ <div class="grid">
+  <div class="col"><div class="card">
+   <div class="ch"><h2 id="fhead">Focus</h2><span class="sub" id="fmode">Focus session</span></div>
+   <div class="chips" id="fpre"></div>
+   <div class="foc">
+    <div class="ring"><svg viewBox="0 0 160 160"><circle class="tr" cx="80" cy="80" r="66"/><circle class="fg" id="fring" cx="80" cy="80" r="66" style="transition:none"/></svg><b><span id="ftime">25:00</span><small id="flab">Ready</small></b></div>
+    <input type="text" id="flabel" maxlength="50" placeholder="What are you focusing on?" aria-label="Focus label" autocomplete="off">
+    <div class="trow"><button class="btn" id="fgo" style="min-width:140px">Start</button><button class="ghost" id="freset">Reset</button></div>
+   </div>
+  </div></div>
+  <div class="col"><div class="card">
+   <div class="ch"><h2>Today's sessions</h2><span class="sub" id="ftot"></span></div>
+   <div id="fsess"></div>
+   <p class="note">The timer keeps running if you switch tabs. A chime plays when a session ends.</p>
+  </div></div>
+ </div>
+</section>
+
+<section class="view" id="v-review" hidden>
+ <div class="grid">
+  <div class="col">
+   <div class="card">
+    <div class="ch"><h2>This week</h2><span class="sub" id="rwk"></span></div>
+    <div id="lastgoal"></div>
+    <div class="big" id="rbig"></div>
+    <div class="insight" id="rins"></div>
+   </div>
+   <div class="card">
+    <div class="ch"><h2>Weekly reflection</h2><span class="saved" id="rsaved">Saved</span></div>
+    <label class="f" for="rv-good">What went well this week?<textarea id="rv-good" placeholder="e.g. Prayed Fajr on time every day"></textarea></label>
+    <label class="f" for="rv-imp">What will you improve?<textarea id="rv-imp" placeholder="e.g. Sleep earlier so Fajr is easier"></textarea></label>
+    <label class="f" for="rv-goal">One goal for next week<input type="text" id="rv-goal" maxlength="80" placeholder="e.g. Read 2 pages of Quran daily"></label>
+   </div>
+  </div>
+  <div class="col">
+   <div class="card">
+    <div class="ch"><h2>Last 5 weeks</h2><span class="sub">Prayers and habits combined</span></div>
+    <div class="heat" id="heat"></div>
+    <div class="legend">Less<i style="background:var(--line)"></i><i style="background:color-mix(in oklab,var(--a) 35%,var(--line))"></i><i style="background:color-mix(in oklab,var(--a) 70%,var(--line))"></i><i style="background:var(--a)"></i>More</div>
+   </div>
+   <div class="card"><div class="ch"><h2>Prayers, last 14 days</h2></div><div id="sbars"></div></div>
+   <div class="card"><div class="ch"><h2>Habits, last 14 days</h2></div><div id="hbars"></div></div>
+  </div>
+ </div>
+</section>
+
+<section class="view" id="v-theme" hidden>
+ <div class="grid">
+  <div class="card">
+   <div class="ch"><h2>Colour palette</h2></div>
+   <div class="sw" id="sw"></div>
+   <div class="line" style="margin-top:16px"><div><strong>Custom colour</strong><div class="sub">Pick any accent colour</div></div><input type="color" id="cpick" aria-label="Custom accent colour"></div>
+   <div class="line"><div><strong>Appearance</strong></div><div class="seg" id="mode"><button data-m="auto">Auto</button><button data-m="light">Light</button><button data-m="dark">Dark</button></div></div>
+  </div>
+  <div class="card">
+   <div class="ch"><h2>Your data</h2></div>
+   <p class="sub" style="margin:0 0 8px">Everything is saved on this device, in this browser.</p>
+   <div class="line"><div><strong>Sample history</strong><div class="sub">Example days that show how streaks look</div></div><button class="ghost" id="clrs">Clear sample</button></div>
+   <div class="line"><div><strong>Start over</strong><div class="sub">Removes all habits, prayers and history</div></div><button class="ghost danger" id="reset">Reset all</button></div>
+   <p class="sub" style="margin:16px 0 0">Verses and duas in Arabic with the Sahih International English translation.</p>
+  </div>
+ </div>
+</section>
+</div>
+
+<nav aria-label="Main"><span class="pill" id="pill"></span>
+ <button data-v="today" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg><span>Today</span></button>
+ <button data-v="dhikr"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="4.5" r="2"/><circle cx="17.5" cy="7" r="2"/><circle cx="19.5" cy="12.5" r="2"/><circle cx="17.5" cy="18" r="2"/><circle cx="6.5" cy="7" r="2"/><circle cx="4.5" cy="12.5" r="2"/><circle cx="6.5" cy="18" r="2"/><circle cx="12" cy="20.5" r="2"/></svg><span>Dhikr</span></button>
+ <button data-v="focus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></svg><span>Focus</span></button>
+ <button data-v="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 19V11M12 19V5M19 19v-6"/></svg><span>Review</span></button>
+ <button data-v="theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg><span>Theme</span></button>
+</nav>
+<div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="tundo" hidden>Undo</button></div>
+
+<script src="data/verses.js"></script>
+<script src="data/duas.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
