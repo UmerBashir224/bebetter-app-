@@ -89,11 +89,12 @@ function seed(){
  return {habits,log,sample:true};
 }
 function load(){try{const j=JSON.parse(localStorage.getItem(K));if(j&&j.habits&&j.log)return j}catch(e){}return null}
-function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
-const loaded=load();
-S=Object.assign({pal:0,custom:null,mode:"auto",vo:{},fav:[],tb:{m:"after",i:0,n:0,t:33},fo:{dur:25,label:"",end:null,left:null,brk:false},rev:{},ms:null,cal:null},loaded||seed());
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}cloudSave()}
+function norm(j){
+S=Object.assign({pal:0,custom:null,mode:"auto",vo:{},fav:[],tb:{m:"after",i:0,n:0,t:33},fo:{dur:25,label:"",end:null,left:null,brk:false},rev:{},ms:null,cal:null},j||seed());
 S.cal=Object.assign({on:true,goal:2000,pro:100,src:"default",my:[],prof:{u:"m",sex:"m",age:"",w:"",h:"",ft:"",in:"",act:"1.55",aim:"keep"}},S.cal||{});
-if(!("pt" in S)){const c=CITIES.find(c=>c[4]==devTz);S.pt=c?cityPt(c,true):null}
+if(!("pt" in S)){const c=CITIES.find(c=>c[4]==devTz);S.pt=c?cityPt(c,true):null}}
+norm(load());
 
 const day=k=>S.log[k]||{s:[0,0,0,0,0],h:[]};
 const edit=k=>{const d=S.log[k]||(S.log[k]={s:[0,0,0,0,0],h:[]});d.f=d.f||[];d.d=d.d||0;return d};
@@ -548,6 +549,46 @@ let lastDay=tk();
 document.addEventListener("visibilitychange",()=>{if(document.hidden)return;if(S.fo.end&&Date.now()>=S.fo.end)fDone();if(tk()!=lastDay){lastDay=tk();render()}ptTick(true)});
 render();
 checkMs(true);
+/* Cloud sync: on claude.ai, keeps data in the signed-in person's private db space.
+   One doc for settings ("core") and one per day ("d-YYYY-MM-DD"). Elsewhere, localStorage only. */
+var cdb=null,ccol=null,cready=false,ctimer=null,cbusy=false,cagain=false,csent={};
+function cloudSave(){if(!cready)return;clearTimeout(ctimer);ctimer=setTimeout(cloudFlush,700)}
+async function cloudFlush(){
+ if(cbusy){cagain=true;return}cbusy=true;
+ try{
+  const want={};const core=Object.assign({},S);delete core.log;want.core=JSON.stringify(core);
+  for(const d in S.log)want["d-"+d]=JSON.stringify(S.log[d]);
+  for(const id in want)if(csent[id]!==want[id]){await ccol.doc(id).set({v:want[id],t:Date.now()});csent[id]=want[id]}
+  for(const id in csent)if(!(id in want)){await ccol.doc(id).delete();delete csent[id]}
+  syncNote("ok");
+ }catch(e){syncNote("err")}
+ cbusy=false;if(cagain){cagain=false;cloudFlush()}}
+function syncNote(st){const el=$("syncst");if(!el)return;
+ el.textContent=st=="ok"?"Saved to your Claude account, so it stays between visits and shows on any device you sign in on.":st=="wait"?"Connecting to your Claude account…":st=="err"?"Couldn't reach your Claude account just now. Changes are kept on this device and will sync on your next change.":"Everything is saved on this device, in this browser."}
+async function cloudInit(){
+ if(!window.claude||!claude.use)return;
+ const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);
+ if(!db||!user)return;
+ syncNote("wait");
+ let id;try{id=await user.id()}catch(e){syncNote("err");return}
+ if(!id){syncNote();return}
+ cdb=db;ccol=db.collection("data/users/"+id);
+ let done=false,unsub=null;
+ const lt=setTimeout(()=>{if(!done)syncNote("err")},10000);
+ const take=snap=>{
+  if(done||snap.metadata&&snap.metadata.fromCache)return;
+  done=true;clearTimeout(lt);if(typeof unsub=="function")unsub();
+  const docs={};snap.docs.forEach(d=>{const x=d.data();if(x&&typeof x.v=="string"){docs[d.id]=x.v;csent[d.id]=x.v}});
+  if(docs.core){
+   try{const j=JSON.parse(docs.core);j.log={};for(const k in docs)if(k.startsWith("d-"))j.log[k.slice(2)]=JSON.parse(docs[k]);
+    const keepFocus=S.fo;norm(j);if(!S.fo.end&&keepFocus.end)S.fo=keepFocus;
+    try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}render()}catch(e){}
+   cready=true;syncNote("ok");
+  }else{cready=true;syncNote("ok")}
+ };
+ try{unsub=ccol.onSnapshot(take,()=>{clearTimeout(lt);syncNote("err")})}catch(e){clearTimeout(lt);syncNote("err")}
+}
+cloudInit();
 setInterval(()=>ptTick(false),1000);
 if(S.fo.end){if(Date.now()>=S.fo.end)fDone();else ftimer=setInterval(fTick,250)}
 requestAnimationFrame(()=>movePill(navb[0]));
