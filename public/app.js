@@ -195,7 +195,7 @@ function renderToday(){
  const k=tk(),d=day(k),sc=sCount(k),hs=hList(k),hc=hCount(k);
  setRing($("ringfg"),64,frac(k));countTo($("pct"),Math.round(frac(k)*100),"%");
  const ss=streak(allSalah);
- $("stats").innerHTML=[["Prayers",sc+" of 5"],["Habits",hc+" of "+hs.length],["Salah streak",ss+(ss==1?" day":" days")],["Dhikr · focus",(d.d||0)+" · "+fMin(k)+" min"],...(S.cal.on?[["Calories",nf(kcal(k))+" of "+nf(S.cal.goal)]]:[])].map(([a,b])=>`<div class="stat"><span>${a}</span><strong>${b}</strong></div>`).join("");
+ $("stats").innerHTML=[["Prayers",sc+" of 5"],["Habits",hc+" of "+hs.length],...((d.t||[]).length?[["Tasks",d.t.filter(x=>x.d).length+" of "+d.t.length]]:[]),["Salah streak",ss+(ss==1?" day":" days")],["Dhikr · focus",(d.d||0)+" · "+fMin(k)+" min"],...(S.cal.on?[["Calories",nf(kcal(k))+" of "+nf(S.cal.goal)]]:[])].map(([a,b])=>`<div class="stat"><span>${a}</span><strong>${b}</strong></div>`).join("");
  $("scount").textContent=sc==5?"All prayed, alhamdulillah":sc+" of 5 prayed";
  const T=S.pt?times(0):null;
  $("salah").innerHTML=PRAY.map(([n,ar],i)=>`<button class="row${d.s[i]?" on":""}" data-s="${i}" aria-pressed="${!!d.s[i]}"><span class="tick">${CHK}</span><span class="nm"><span>${pname(i)}</span></span>${d.s[i]==2?'<span class="tag">Late</span>':""}${T?`<span class="pt-t">${fmt(T[P5[i]])}</span>`:""}<span class="arn" lang="ar">${ar}</span></button>`).join("");
@@ -210,7 +210,17 @@ function renderToday(){
  $("hrest").hidden=editing||!rest.length;$("hrest").textContent="Rest day today: "+rest.map(h=>h.name).join(", ");
  $("hedit").textContent=editing?"Done":"Edit";$("hadd").hidden=editing;$("snote").hidden=!S.sample;
  $("hdays").innerHTML=dayChips(addDays,"ad");
- renderMood();renderVerse(false);
+ renderTasks();renderMood();renderVerse(false);
+}
+/* Daily tasks: one-off to-dos for a single day, kept in that day's log as t:[{id,n,d}] */
+function carryFrom(){const k=tk(),have=new Set((day(k).t||[]).map(x=>x.from).filter(Boolean));
+ for(let n=1;n<=7;n++){const kk=key(back(n)),left=(day(kk).t||[]).filter(x=>!x.d&&!x.m&&!have.has(kk+"/"+x.id));if(left.length)return{kk,n,left}}return null}
+function renderTasks(){
+ const k=tk(),ts=day(k).t||[],done=ts.filter(x=>x.d).length;
+ $("tcount").textContent=!ts.length?"":done==ts.length?"All done":done+" of "+ts.length+" done";
+ $("tasks").innerHTML=ts.length?ts.map(x=>`<div class="trow"><button class="row${x.d?" on":""}" data-t="${esc(x.id)}" aria-pressed="${!!x.d}"><span class="tick">${CHK}</span><span class="nm"><span>${esc(x.n)}</span></span></button><button class="x" data-tdel="${esc(x.id)}" aria-label="Delete ${esc(x.n)}">✕</button></div>`).join(""):`<div class="empty">Nothing planned yet. Add what you'll do today.</div>`;
+ const c=carryFrom(),cb=$("tcarry");cb.hidden=!c;
+ if(c)cb.textContent="Bring over "+c.left.length+" unfinished from "+(c.n==1?"yesterday":DAYS[(back(c.n).getDay()+6)%7]);
 }
 function renderMood(){
  const k=tk(),d=day(k);
@@ -370,6 +380,18 @@ $("habits").addEventListener("click",e=>{
  if(x){const i=S.habits.findIndex(h=>h.id==x.dataset.del);if(i<0)return;const [gone]=S.habits.splice(i,1);commit();toast("Removed "+gone.name,()=>{S.habits.splice(i,0,gone);commit()})}
 });
 $("habits").addEventListener("change",e=>{const id=e.target.dataset.r;if(!id)return;const h=S.habits.find(h=>h.id==id);const v=e.target.value.trim();if(h&&v){h.name=v;save();renderReview()}});
+$("tadd").addEventListener("submit",e=>{e.preventDefault();const v=$("tname").value.trim();if(!v)return;const d=edit(tk()),id="t"+Date.now().toString(36);
+ d.t=[...(d.t||[]),{id,n:v,d:0}];$("tname").value="";commit();$("tasks").querySelector(`[data-t="${id}"]`)?.classList.add("new")});
+$("tasks").addEventListener("click",e=>{
+ const b=e.target.closest("[data-t]");
+ if(b){wake();const d=edit(tk()),x=(d.t||[]).find(x=>x.id==b.dataset.t);if(!x)return;x.d=x.d?0:1;commit();
+  if(x.d){const nb=$("tasks").querySelector(`[data-t="${CSS.escape(x.id)}"]`);nb.classList.add("pop");burst(nb.querySelector(".tick"));buzz(12);if(d.t.every(y=>y.d))setTimeout(()=>burst(nb,40,200,true),200)}return}
+ const del=e.target.closest("[data-tdel]");
+ if(del){const d=edit(tk()),i=(d.t||[]).findIndex(x=>x.id==del.dataset.tdel);if(i<0)return;const [gone]=d.t.splice(i,1);commit();toast("Removed "+gone.n,()=>{edit(tk()).t.splice(i,0,gone);commit()})}
+});
+$("tcarry").addEventListener("click",()=>{const c=carryFrom();if(!c)return;const d=edit(tk()),old=edit(c.kk);
+ d.t=[...(d.t||[]),...c.left.map((x,i)=>({id:"t"+Date.now().toString(36)+i,n:x.n,d:0,from:c.kk+"/"+x.id}))];
+ old.t=old.t.map(x=>c.left.includes(x)?{...x,m:1}:x);commit();toast("Brought over "+c.left.length+(c.left.length==1?" task":" tasks"))});
 $("hedit").addEventListener("click",()=>{editing=!editing;if(!editing)commit();else renderToday()});
 $("hdays").addEventListener("click",e=>{const b=e.target.closest("[data-ad]");if(!b)return;const i=+b.dataset.ad;
  if(addDays.includes(i)&&addDays.length==1){toast("Pick at least one day");return}

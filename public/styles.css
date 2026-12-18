@@ -82,6 +82,8 @@ textarea{resize:vertical;min-height:76px;line-height:1.5}
 .ed:last-child{border:0}
 .ed .days{grid-column:1/-1}
 .x{flex:none;width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:none;color:var(--mut)}
+.trow{display:flex;gap:8px;align-items:center}.trow .row{flex:1;min-width:0}.trow .x{width:36px;height:36px;border-radius:12px;opacity:.55;transition:opacity .2s}.trow:hover .x,.trow .x:focus-visible{opacity:1}
+.carry{width:100%;margin-top:10px;min-height:40px}
 .x:hover{color:#e0244d;border-color:#e0244d}
 .new{animation:slin .5s var(--spring) both}
 @keyframes slin{from{opacity:0;transform:translateX(-14px)}}
