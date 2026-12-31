@@ -1,6 +1,6 @@
 // Offline support: app files and fonts are cached on install.
-const VERSION = "bebetter-v4";
-const APP = ["./", "index.html", "styles.css", "app.js", "data/verses.js", "data/duas.js", "data/cities.js", "data/foods.js", "backup.js", "fonts/manrope-latin.woff2", "fonts/manrope-latin-ext.woff2", "fonts/amiri-quran-arabic.woff2", "fonts/amiri-quran-latin.woff2", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/apple-touch-icon.png"];
+const VERSION = "bebetter-v5";
+const APP = ["./", "index.html", "styles.css", "app.js", "data/verses.js", "data/duas.js", "data/cities.js", "backup.js", "fonts/manrope-latin.woff2", "fonts/manrope-latin-ext.woff2", "fonts/amiri-quran-arabic.woff2", "fonts/amiri-quran-latin.woff2", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(APP)).then(() => self.skipWaiting()));

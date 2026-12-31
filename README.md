@@ -4,8 +4,6 @@ A calm, glossy daily companion for Muslims who want to grow a little every day.
 
 - **Today**: prayer times with a live countdown to the next prayer, progress ring, five daily prayers checklist (marks late prayers), habits on chosen days with streaks, mood check-in and a daily journal prompt, verse of the day
 - **Dhikr**: tasbih counter (after-salah 33/33/34 or single phrases) and 20 duas from the Quran
-- **Focus**: focus timer with presets, breaks, a chime and a log of sessions
-- **Food**: calorie counter with 134 common foods (including South Asian and Middle Eastern dishes), search, recent and custom foods, portion sizes, meals, protein, a 7-day chart and a goal calculator (Mifflin-St Jeor). Can be switched off in Settings.
 - **Review**: weekly stats and insights, milestone badges with progress to the next ones, 14-day mood chart, journal history, reflection prompts, 5-week heat map
 - **Settings**: city for prayer times (search or use location), calculation method and Asr time, eight palettes, any custom colour, light/dark/auto
 
@@ -25,7 +23,6 @@ public/
   data/verses.js         daily verses
   data/duas.js           duas
   data/cities.js         cities for prayer times
-  data/foods.js          food list for the calorie counter
   manifest.webmanifest   install settings
   sw.js                  offline cache
   icons/                 app icons
