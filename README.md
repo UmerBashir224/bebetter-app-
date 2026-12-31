@@ -29,7 +29,7 @@ public/
   data/cities.js         cities for prayer times
   manifest.webmanifest   install settings
   sw.js                  offline cache
-  icons/                 app icons
+  icons/                 app icons and the BeBetter logo
 tests/                   unit tests and reference times
 .github/workflows/test.yml    runs the tests
 .github/workflows/pages.yml   deploys public/ to GitHub Pages on every push to main

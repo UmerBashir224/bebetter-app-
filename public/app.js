@@ -161,7 +161,7 @@ function ptTick(quiet){
 /* The day's star: ten kites round a centre. Even kites are the prayers, and the one after each is its habits.
    A prayer with no habits fills both. Habits for any time only count towards the gold centre. */
 const starPt=(r,deg)=>{const a=deg*Math.PI/180;return (r*Math.sin(a)).toFixed(1)+" "+(-r*Math.cos(a)).toFixed(1)};
-$("star").innerHTML=Array.from({length:10},(_,i)=>{const g=i*36;return `<path d="M${[starPt(94,g),starPt(68.3,g+18),starPt(41.4,g),starPt(68.3,g-18)].join("L")}Z"/>`}).join("")+`<path d="M${Array.from({length:20},(_,i)=>starPt(i%2?60.8:32.6,i*18)).join("L")}Z"/><text y="12"></text>`;
+$("star").innerHTML=Array.from({length:10},(_,i)=>{const g=i*36;return `<path style="--n:${i}" d="M${[starPt(94,g),starPt(68.3,g+18),starPt(41.4,g),starPt(68.3,g-18)].join("L")}Z"/>`}).join("")+`<path d="M${Array.from({length:20},(_,i)=>starPt(i%2?60.8:32.6,i*18)).join("L")}Z"/><text y="12"></text>`;
 function renderStar(k,curI){
  const d=day(k),hs=hList(k),done=sCount(k)+hCount(k),all=5+hs.length,el=$("star").children;
  PRAY.forEach((_,i)=>{
@@ -175,6 +175,14 @@ function renderStar(k,curI){
  el[10].style.fill=full?"var(--gold)":"color-mix(in oklab,#000 18%,var(--deep))";
  el[11].textContent=done;el[11].style.fill=full?"#141b33":"#fff";
  $("scount").textContent=full?"All "+all+" done, alhamdulillah":done+" of "+all+" done today";
+}
+
+// The part of the star that was just filled swells for a moment. A finished day turns the whole star once.
+function pulse(parts,full){
+ if(RM)return;const el=$("star").children,ease="cubic-bezier(.3,.7,.2,1)";
+ if(full)for(let i=0;i<11;i++)el[i].animate([{transform:"rotate(0)"},{transform:"rotate(360deg)"}],{duration:1400,easing:ease});
+ else for(const i of parts)el[i].animate([{transform:"scale(1)"},{transform:"scale(1.13)"},{transform:"scale(1)"}],{duration:450,easing:ease});
+ el[11].animate([{transform:"scale(1)"},{transform:"scale(1.25)"},{transform:"scale(1)"}],{duration:400,easing:ease});
 }
 
 const MARK=d=>`<svg class="mk" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/><path d="M8.6 12.300l2.3 2.3 4.5-4.700"/></svg>`;
@@ -433,7 +441,9 @@ $("secs").addEventListener("click",e=>{
  commit();if(!on)return;
  const nb=$("secs").querySelector(s?`[data-s="${s.dataset.s}"]`:`[data-h="${CSS.escape(b.dataset.h)}"]`);
  nb.classList.add("pop");burst(nb.querySelector(".mk"));buzz(12);
- if(frac(tk())==1)setTimeout(()=>burst($("star"),60,260,true),250);
+ const p=s?+s.dataset.s:S.habits.find(h=>h.id==b.dataset.h).p,full=frac(tk())==1;
+ pulse(p===undefined?[10]:s?[p*2,...(hList(tk()).some(h=>h.p===p)?[]:[p*2+1])]:[p*2+1],full);
+ if(full)setTimeout(()=>burst($("star"),60,260,true),250);
  if(s){if(d.s.every(Boolean))toast("All five prayers done, alhamdulillah");else if(on==2)toast("Marked as prayed late. May Allah accept it.")}
 });
 $("ask").addEventListener("click",e=>{const b=e.target.closest("[data-ask]"),a=askDay();if(!b||!a)return;
@@ -554,12 +564,24 @@ $("ov").addEventListener("click",e=>{if(e.target==$("ov"))$("ovx").click()});
 document.addEventListener("keydown",e=>{if(e.key!="Escape")return;if(!$("ov").hidden)$("ovx").click()});
 
 /* ---------- navigation ---------- */
+// Plays a screen's entrance once. The class comes off again so later redraws don't replay it.
+let entering;
+function enter(view){
+ if(RM)return;clearTimeout(entering);document.querySelectorAll(".view.enter").forEach(v=>v.classList.remove("enter"));
+ [...view.querySelectorAll(".ps,.sec,.card,.nums,.wk,.one")].filter(e=>e.offsetParent).forEach((e,i)=>e.style.setProperty("--i",Math.min(i,8)));
+ view.classList.add("enter");entering=setTimeout(()=>view.classList.remove("enter"),1100);
+ if(view.id=="v-review")for(const b of $("nums").querySelectorAll("b"))countUp(b);
+}
+function countUp(b){
+ const end=b.textContent,n=parseInt(end);if(!n)return;const rest=end.slice(String(n).length),t0=performance.now();
+ const step=t=>{const f=Math.min(1,Math.max(0,(t-t0)/700));b.textContent=Math.round(n*(1-(1-f)**3))+rest;if(f<1)requestAnimationFrame(step)};step(t0);
+}
 const navb=[...document.querySelectorAll("nav button")];
 function go(v){
- if(!$("v-"+v))return;
+ if(!$("v-"+v))return;let shown;
  for(const x of navb)x.dataset.v==v?x.setAttribute("aria-current","page"):x.removeAttribute("aria-current");
- for(const s of document.querySelectorAll(".view")){const on=s.id=="v-"+v;if(on&&s.hidden){s.hidden=false;s.classList.remove("enter");void s.offsetWidth;s.classList.add("enter")}else if(!on)s.hidden=true}
- if(v=="review")renderReview();if(v=="plan")renderPlan();if(v=="today")renderToday();window.scrollTo({top:0,behavior:RM?"auto":"smooth"});
+ for(const s of document.querySelectorAll(".view")){const on=s.id=="v-"+v;if(on&&s.hidden){s.hidden=false;shown=s}else if(!on)s.hidden=true}
+ if(v=="review")renderReview();if(v=="plan")renderPlan();if(v=="today")renderToday();if(shown)enter(shown);window.scrollTo({top:0,behavior:RM?"auto":"smooth"});
 }
 for(const b of navb)b.addEventListener("click",()=>go(b.dataset.v));
 document.querySelectorAll(".view").forEach(v=>v.querySelectorAll(".card").forEach((c,i)=>c.style.setProperty("--i",i)));
@@ -568,6 +590,12 @@ let lastDay=tk();
 document.addEventListener("visibilitychange",()=>{if(document.hidden)return;if(tk()!=lastDay){lastDay=tk();unfolded={};planOff=0;render()}ptTick(true)});
 render();
 document.documentElement.classList.remove("boot");
+if(document.documentElement.classList.contains("intro")){
+ // A tap skips the opening.
+ const end=()=>document.documentElement.classList.remove("intro"),sp=$("splash");
+ sp.addEventListener("click",end);
+ sp.addEventListener("animationend",e=>{if(e.animationName=="gone"){sp.style.display="none";setTimeout(end,900)}}); // the star is still opening
+}
 checkMs(true);
 /* Cloud sync: on claude.ai, keeps data in the signed-in person's private db space.
    One doc for settings ("core") and one per day ("d-YYYY-MM-DD"). Elsewhere, localStorage only. */
