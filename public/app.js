@@ -11,7 +11,7 @@ const DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunda
 const MOODS=["Rough","Low","Okay","Good","Great"];
 const PROMPTS=["One thing I'm grateful for today","What did I learn today?","What would make tomorrow better?","Who made my day better, and how?","A moment I felt close to Allah today","What am I proud of today?","What drained me today, and what helped?"];
 const CHEERS=["Small deeds done consistently add up. Keep going.","MashaAllah. Keep showing up.","Every day counted. May Allah make it easy to continue.","Consistency beats intensity. Keep it up."];
-const METHODS={MWL:["Muslim World League",18,17],ISNA:["ISNA, North America",15,15],Egypt:["Egyptian General Authority",19.5,17.5],Makkah:["Umm al-Qura, Makkah",18.5,"90"],Karachi:["Islamic Sciences, Karachi",18,18],Gulf:["Gulf region",18.2,18.2],SEA:["Singapore, Malaysia, Indonesia",20,18]};
+const {METHODS,calcTimes}=window.BB_PRAYER;
 const K="bebetter.v1";
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const CHK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>';
@@ -27,25 +27,7 @@ const dayNum=()=>{const n=new Date();return Math.floor(Date.UTC(n.getFullYear(),
 const devTz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC"}catch(e){return "UTC"}})();
 let S,editing=false,undo=null,tt,cat="All",ac=null,addDays=[0,1,2,3,4,5,6];
 
-/* ---------- prayer time maths (runs on the device) ---------- */
-const D2R=Math.PI/180,sin=d=>Math.sin(d*D2R),cos=d=>Math.cos(d*D2R),tan=d=>Math.tan(d*D2R),asin=x=>Math.asin(x)/D2R,acos=x=>Math.acos(x)/D2R,atan2=(y,x)=>Math.atan2(y,x)/D2R,acot=x=>Math.atan(1/x)/D2R;
-const fix=(a,b)=>a-b*Math.floor(a/b);
-function julian(y,m,d){if(m<=2){y--;m+=12}const A=Math.floor(y/100),B=2-A+Math.floor(A/4);return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5}
-function sunPos(jd){const D=jd-2451545,g=fix(357.529+.98560028*D,360),q=fix(280.459+.98564736*D,360),L=fix(q+1.915*sin(g)+.02*sin(2*g),360),e=23.439-.00000036*D,RA=atan2(cos(e)*sin(L),cos(L))/15;return{decl:asin(sin(e)*sin(L)),eqt:q/15-fix(RA,24)}}
-// returns [fajr, sunrise, dhuhr, asr, maghrib, isha] as Dates; high latitudes use the angle-based rule
-function calcTimes(y,m,d,lat,lng,method,asrF){
- const jd=julian(y,m,d)-lng/(15*24),M=METHODS[method]||METHODS.MWL;
- const mid=t=>fix(12-sunPos(jd+t).eqt,24);
- const ang=(a,t,ccw)=>{const dc=sunPos(jd+t).decl,T=acos((-sin(a)-sin(dc)*sin(lat))/(cos(dc)*cos(lat)))/15;return mid(t)+(ccw?-T:T)};
- const asr=(f,t)=>{const dc=sunPos(jd+t).decl;return ang(-acot(f+tan(Math.abs(lat-dc))),t)};
- let fajr=ang(M[1],5/24,1);const rise=ang(.833,6/24,1),dhuhr=mid(12/24),as=asr(asrF,13/24),set=ang(.833,18/24);
- let isha=typeof M[2]=="string"?set+(+M[2])/60:ang(M[2],18/24);
- const night=fix(rise-set,24),pf=M[1]/60*night;
- if(isNaN(fajr)||fix(rise-fajr,24)>pf)fajr=rise-pf;
- if(typeof M[2]!="string"){const pi=M[2]/60*night;if(isNaN(isha)||fix(isha-set,24)>pi)isha=set+pi}
- const base=Date.UTC(y,m-1,d),off=-lng/15;
- return [fajr,rise,dhuhr,as,set,isha].map(h=>new Date(base+(h+off)*3600e3));
-}
+/* ---------- prayer times (maths in prayer-times.js) ---------- */
 function cityYMD(tz,offDays){const d=new Date(Date.now()+offDays*864e5);let s;try{s=new Intl.DateTimeFormat("en-CA",{timeZone:tz,year:"numeric",month:"2-digit",day:"2-digit"}).format(d)}catch(e){s=key(d)}return s.split("-").map(Number)}
 const tcache={};
 function times(off){const p=S.pt;if(!p)return null;const [y,m,d]=cityYMD(p.tz,off),ck=[y,m,d,p.lat,p.lng,p.method,p.asr].join();return tcache[ck]||(tcache[ck]=calcTimes(y,m,d,p.lat,p.lng,p.method,p.asr))}

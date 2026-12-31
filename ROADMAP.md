@@ -16,9 +16,10 @@ From a review on 31 Dec 2026, using Vercel's Web Interface Guidelines skill and 
 - [x] Quran text: 47 words in the verses and duas showed the wrong tanween mark; now encoded as U+08F0, U+08F1, U+08F2, which Amiri Quran expects
 
 ## Step 2: code a reviewer can read
-- [ ] Split `public/app.js` into readable files: prayer maths, storage and sync, one file per screen
+- [ ] Split `public/app.js` into readable files: storage and sync, one file per screen (prayer maths done)
 - [ ] Format and comment the code
-- [ ] Unit tests: prayer times against known timetables (London, Makkah, New York, Sydney)
+- [x] Unit tests: prayer times against reference times for nine cities
+- [ ] Compare Gulf times with official timetables: Aladhan's Dubai times put Dhuhr and Maghrib 3 minutes later than the app, and Qatar and Kuwait have their own methods
 - [ ] One Playwright smoke test, run in GitHub Actions on every push
 
 ## Step 3: presentation

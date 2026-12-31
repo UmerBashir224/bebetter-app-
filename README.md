@@ -19,6 +19,7 @@ public/
   index.html             markup
   styles.css             all styles (glass cards, palettes, animations)
   app.js                 app logic
+  prayer-times.js        prayer time maths
   backup.js              reads and checks backup files
   fonts/                 Manrope and Amiri Quran
   data/verses.js         daily verses
@@ -27,10 +28,20 @@ public/
   manifest.webmanifest   install settings
   sw.js                  offline cache
   icons/                 app icons
+tests/                   unit tests and reference times
+.github/workflows/test.yml    runs the tests
 .github/workflows/pages.yml   deploys public/ to GitHub Pages on every push to main
 ```
 
 No build step: it's plain HTML, CSS and JavaScript.
+
+## Tests
+
+```bash
+npm test
+```
+
+Needs Node 22 or later and no packages. The prayer times are checked in nine cities against the US Naval Observatory (sunrise, noon, sunset) and Aladhan (Fajr, Asr, Isha). GitHub Actions runs the tests on every push.
 
 ## Run locally
 
