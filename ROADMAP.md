@@ -13,7 +13,7 @@ From a review on 31 Dec 2026, using Vercel's Web Interface Guidelines skill and 
 - [x] Accessibility: give the bottom nav buttons names screen readers can read on phones, add a `<main>` landmark
 - [x] Food sheet: `overscroll-behavior: contain`
 - [x] Serve fonts from the app instead of Google Fonts (blocks first paint by about 0.85 s)
-- [ ] Quran text: 47 words in the verses and duas show the wrong tanween mark (or an empty box), because the source encodes open tanween as U+0657, U+065E, U+0656 and Amiri Quran expects U+08F0, U+08F1, U+08F2
+- [x] Quran text: 47 words in the verses and duas showed the wrong tanween mark; now encoded as U+08F0, U+08F1, U+08F2, which Amiri Quran expects
 
 ## Step 2: code a reviewer can read
 - [ ] Split `public/app.js` into readable files: prayer maths, storage and sync, one file per screen

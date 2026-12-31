@@ -41,4 +41,4 @@ Then open http://localhost:8000.
 
 ## Sources
 
-Quranic text and the Sahih International English translation come from the [quran-json](https://github.com/risan/quran-json) package. Fonts: Manrope and Amiri Quran, both under the SIL Open Font License (licences in `public/fonts/`), served from the app so nothing loads from Google.
+Quranic text and the Sahih International English translation come from the [quran-json](https://github.com/risan/quran-json) package. The wording is unchanged; its open tanween marks (U+0657, U+065E, U+0656) are re-encoded as U+08F0, U+08F1, U+08F2, which the Amiri Quran font expects. Fonts: Manrope and Amiri Quran, both under the SIL Open Font License (licences in `public/fonts/`), served from the app so nothing loads from Google.
