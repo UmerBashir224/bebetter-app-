@@ -2,6 +2,8 @@
 
 A calm daily companion for Muslims who want to grow a little every day.
 
+**BeBetter has moved to https://bebetterdeen.github.io/** and is developed at https://github.com/bebetterdeen/bebetterdeen.github.io. This project now only publishes `moved/`, a page that sends people there and lets them save their backup first. `public/` is the last version of the app that ran here.
+
 - **First run**: pick your city and a few habits, or restore a backup
 - **Today**: the day grouped by the five prayers, each with its time and the habits that follow it, a countdown to the next prayer, a ten-pointed star that fills as you go, today's tasks, verse of the day, mood and journal
 - **Plan**: tasks for the week ahead, Sunnah fasting days, Islamic dates coming up, and your habits (amounts, days and the prayer they follow)

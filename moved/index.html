@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d3fa6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>BeBetter has moved</title>
+<link rel="canonical" href="https://bebetterdeen.github.io/">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>
+// The app keeps its data in this browser, under this address. With nothing to save here, go straight to the new one.
+let data=null;
+try{const j=JSON.parse(localStorage.getItem("bebetter.v1"));if(j&&Array.isArray(j.habits)&&j.log&&!j.fresh)data=j}catch(e){}
+if(!data)location.replace("https://bebetterdeen.github.io/");
+</script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#1d3fa6;color:#fff;font:17px/1.5 system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + 28px) 20px calc(env(safe-area-inset-bottom) + 28px)}
+main{max-width:460px;margin:0 auto}
+img{display:block;width:auto;height:112px;padding:12px 14px;border-radius:14px;background:#000}
+h1{font-size:28px;line-height:1.15;margin:20px 0 6px}
+p{margin:0 0 18px}
+ol{padding-left:22px;margin:0}li{margin:0 0 18px}
+a{color:#fff;font-weight:600}
+button{display:block;width:100%;min-height:50px;margin-top:10px;border:0;border-radius:4px;background:#fff;color:#1d3fa6;font:inherit;font-weight:700;cursor:pointer}
+:focus-visible{outline:3px solid #f7b733;outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+<img src="icons/logo.svg" alt="BeBetter" width="542" height="640">
+<h1>BeBetter has moved</h1>
+<p>Your history is still safe on this device. Bring it with you in three steps.</p>
+<ol>
+<li>Save your backup file.<button id="save">Save backup file</button><span id="ok" role="status"></span></li>
+<li>Open <a href="https://bebetterdeen.github.io/">bebetterdeen.github.io</a> in your browser and add it to your home screen. On iPhone, use Safari.</li>
+<li>Open the new app, choose "I have a backup file" and pick the file you saved. Check your history is there before you delete the old app.</li>
+</ol>
+<noscript><p><a href="https://bebetterdeen.github.io/">Go to the new BeBetter</a></p></noscript>
+</main>
+<script>
+document.getElementById("save").addEventListener("click",()=>{
+ // Same format as the app's own export.
+ const file=JSON.stringify({app:"bebetter",version:1,exported:new Date().toISOString(),data},null,1);
+ const a=document.createElement("a"),url=URL.createObjectURL(new Blob([file],{type:"application/json"}));
+ a.href=url;a.download="bebetter-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1e4);document.getElementById("ok").textContent="Backup file saved. It has your journal in it, so keep it private.";
+});
+</script>
+</body>
+</html>
