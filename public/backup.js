@@ -22,7 +22,9 @@ window.BB_BACKUP = (() => {
 
   function habit(h) {
     const days = [0, 1, 2, 3, 4, 5, 6].filter(d => list(h.days).includes(d));
-    return { id: str(h.id), name: str(h.name), days: days.length ? days : [0, 1, 2, 3, 4, 5, 6] };
+    const out = { id: str(h.id), name: str(h.name), days: days.length ? days : [0, 1, 2, 3, 4, 5, 6] };
+    if ([0, 1, 2, 3, 4].includes(h.p)) out.p = h.p; // the prayer it follows; none means any time
+    return out;
   }
 
   function task(t) {
