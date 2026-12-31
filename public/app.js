@@ -450,6 +450,19 @@ $("clrs").addEventListener("click",()=>{if(!S.sample){toast("No sample history l
 let armed=false;
 $("reset").addEventListener("click",()=>{if(!armed){armed=true;$("reset").textContent="Tap again to confirm";setTimeout(()=>{armed=false;$("reset").textContent="Reset all"},3000);return}
  armed=false;$("reset").textContent="Reset all";const old=JSON.stringify(S);S=Object.assign({},S,{habits:[],log:{},sample:false,vo:{},fav:[],rev:{},ms:{},cal:Object.assign({},S.cal,{my:[]}),tb:{m:"after",i:0,n:0,t:33},fo:{dur:25,label:"",end:null,left:null,brk:false}});save();render();toast("Everything reset",()=>{S=JSON.parse(old);save();render()})});
+$("bexp").addEventListener("click",()=>{
+ const url=URL.createObjectURL(new Blob([BB_BACKUP.pack(S)],{type:"application/json"})),a=document.createElement("a");
+ a.href=url;a.download="bebetter-backup-"+tk()+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
+});
+$("bimp").addEventListener("click",()=>$("bfile").click());
+$("bfile").addEventListener("change",async e=>{
+ const file=e.target.files[0];e.target.value="";if(!file)return;
+ let data;
+ try{data=BB_BACKUP.unpack(await file.text(),{methods:Object.keys(METHODS),phrases:PH.length,duas:DUAS.length,palettes:PAL.length})}
+ catch(err){toast(err.name=="BackupError"?err.message:"Couldn't read that file");return}
+ const old=JSON.stringify(S),swap=j=>{norm(j);lastNext=null;checkMs(true);save();render()};
+ swap(data);toast("Backup restored",()=>swap(JSON.parse(old)));
+});
 $("tundo").addEventListener("click",()=>{if(undo)undo();undo=null;$("toast").classList.remove("show")});
 $("ovx").addEventListener("click",()=>{msq.shift();if(msq.length)showMs();else $("ov").hidden=true});
 $("ov").addEventListener("click",e=>{if(e.target==$("ov"))$("ovx").click()});

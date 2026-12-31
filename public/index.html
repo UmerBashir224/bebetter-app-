@@ -14,9 +14,7 @@
 
 <title>BeBetter - Life Maxxing</title>
 <meta name="claude:search" content="BeBetter is a daily self-improvement app for Muslims: prayer times with a countdown to the next prayer, the five daily prayers checklist, habits on chosen days, mood and journal check-ins, a calorie counter with a food list and goal calculator, milestones, a verse of the Quran each day, a tasbih counter, Quranic duas, a focus timer and a weekly review. It has a sleek glossy glass look with animated check-offs and badges, switchable colour palettes and light or dark mode, like a minimalist habit, prayer and journaling app.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Amiri+Quran&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -27,6 +25,7 @@
  <div class="dates"><div id="gdate"></div><div id="hdate"></div></div>
 </header>
 
+<main>
 <section class="view" id="v-today">
  <div class="grid">
   <div class="col">
@@ -209,6 +208,7 @@
    <div class="card">
     <div class="ch"><h2>Your data</h2></div>
     <p class="sub" id="syncst" style="margin:0 0 8px">Everything is saved on this device, in this browser.</p>
+    <div class="line"><div><strong>Backup file</strong><div class="sub">Everything in one file, journal included. Importing replaces what's here</div></div><div class="trow"><button class="ghost" id="bexp">Export</button><button class="ghost" id="bimp">Import</button><input type="file" id="bfile" accept=".json,application/json" aria-label="Backup file to import" hidden></div></div>
     <div class="line"><div><strong>Sample history</strong><div class="sub">Example days that show how streaks look</div></div><button class="ghost" id="clrs">Clear sample</button></div>
     <div class="line"><div><strong>Start over</strong><div class="sub">Removes all habits, prayers and history</div></div><button class="ghost danger" id="reset">Reset all</button></div>
     <p class="sub" style="margin:16px 0 0">Verses and duas in Arabic with the Sahih International English translation.</p>
@@ -228,6 +228,7 @@
   </div>
  </div>
 </section>
+</main>
 </div>
 
 <nav aria-label="Main"><span class="pill" id="pill"></span>
@@ -258,6 +259,7 @@
 <script src="data/duas.js"></script>
 <script src="data/cities.js"></script>
 <script src="data/foods.js"></script>
+<script src="backup.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

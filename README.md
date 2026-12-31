@@ -11,7 +11,7 @@ A calm, glossy daily companion for Muslims who want to grow a little every day.
 
 Prayer times are calculated on the device from the city's coordinates (Muslim World League, ISNA, Egypt, Umm al-Qura, Karachi, Gulf and Singapore methods, Standard or Hanafi Asr, angle-based rule for high latitudes). No prayer-time service is called.
 
-It installs to the home screen ("Add to Home Screen" on iPhone, "Install app" on Android and desktop Chrome) and works offline. All data stays on the device in the browser's local storage.
+It installs to the home screen ("Add to Home Screen" on iPhone, "Install app" on Android and desktop Chrome) and works offline. All data stays on the device in the browser's local storage, and Settings can export it to a JSON file and import it again.
 
 ## Project layout
 
@@ -20,6 +20,8 @@ public/
   index.html             markup
   styles.css             all styles (glass cards, palettes, animations)
   app.js                 app logic
+  backup.js              reads and checks backup files
+  fonts/                 Manrope and Amiri Quran
   data/verses.js         daily verses
   data/duas.js           duas
   data/cities.js         cities for prayer times
@@ -42,4 +44,4 @@ Then open http://localhost:8000.
 
 ## Sources
 
-Quranic text and the Sahih International English translation come from the [quran-json](https://github.com/risan/quran-json) package. Fonts: Manrope and Amiri Quran from Google Fonts.
+Quranic text and the Sahih International English translation come from the [quran-json](https://github.com/risan/quran-json) package. Fonts: Manrope and Amiri Quran, both under the SIL Open Font License (licences in `public/fonts/`), served from the app so nothing loads from Google.
