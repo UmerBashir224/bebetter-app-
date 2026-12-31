@@ -64,22 +64,12 @@ const defAsr=tz=>/Karachi|Kolkata|Dhaka|Kabul|Tashkent|Almaty/.test(tz)?2:1;
 function cityPt(c,auto){return {name:c[0],lat:c[2],lng:c[3],tz:c[4],method:defMethod(c[4]),asr:defAsr(c[4]),auto:!!auto}}
 
 /* ---------- state ---------- */
-function seed(){
- const habits=[["h1","Drink 8 glasses of water",[0,1,2,3,4,5,6]],["h2","Read 1 page of Quran",[0,1,2,3,4,5,6]],["h3","Gym",[0,2,4]],["h4","No phone after Isha",[0,1,2,3,4,5,6]]].map(([id,name,days])=>({id,name,days}));
- const log={};let r=7;const rnd=()=>(r=r*16807%2147483647)/2147483647;
- const notes=["Prayed Fajr at the masjid, felt calm all morning.","Grateful for a long call with my mum.","Tired today but still finished my Quran page.","A walk after Asr cleared my head.","Learned the meaning of Surah Al-Asr.","Helped a friend move flat, felt good to be useful.","Hard day at work. Dhikr on the bus helped.","Cooked for the family and we ate together."];
- for(let n=1;n<=24;n++){const k=key(back(n));
-  const s=PRAY.map((_,i)=>rnd()<(n<9?.97:.8)-(i==0?.1:0)?(rnd()<.15?2:1):0);
-  const h=habits.filter((x,i)=>x.days.includes(wd(k))&&rnd()<[.9,.85,.8,.5][i]+(n<5?.15:0)).map(x=>x.id);
-  const mo=rnd()<.85?Math.min(5,Math.max(1,Math.round(2.6+rnd()*2.6))):0;
-  log[k]={s,h,d:Math.round(rnd()*3)*100,mo,j:rnd()<.45?notes[Math.floor(rnd()*notes.length)]:"",x:1}}
- log[tk()]={s:[1,1,0,0,0],h:["h1"],d:33,mo:4,j:""};
- return {habits,log,sample:true};
-}
+// A new user starts empty; "fresh" keeps the first-run setup on screen until it's finished.
+const blank=()=>({habits:[],log:{},sample:false,fresh:true});
 function load(){try{const j=JSON.parse(localStorage.getItem(K));if(j&&j.habits&&j.log)return j}catch(e){}return null}
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}cloudSave()}
 function norm(j){
-S=Object.assign({pal:0,custom:null,mode:"auto",vo:{},fav:[],tb:{m:"after",i:0,n:0,t:33},rev:{},ms:null},j||seed());
+S=Object.assign({pal:0,custom:null,mode:"auto",vo:{},fav:[],tb:{m:"after",i:0,n:0,t:33},rev:{},ms:null},j||blank());
 if(!("pt" in S)){const c=CITIES.find(c=>c[4]==devTz);S.pt=c?cityPt(c,true):null}}
 norm(load());
 
@@ -305,14 +295,35 @@ function renderSettings(){
  $("cpick").value=S.custom||PAL[S.pal][1];
  for(const b of $("mode").children)b.setAttribute("aria-pressed",b.dataset.m==S.mode);
  const p=S.pt;
+ $("smpl").hidden=!S.sample;
  $("ptcur").textContent=p?p.name+(p.auto?" (from your time zone)":""):"Not set";
  $("pmethod").innerHTML=Object.entries(METHODS).map(([k,m])=>`<option value="${k}"${p&&p.method==k?" selected":""}>${m[0]}</option>`).join("");
  $("pmethod").disabled=!p;
  for(const b of $("pasr").children)b.setAttribute("aria-pressed",!!p&&+b.dataset.a==p.asr);
 }
-function setPt(pt){S.pt=pt;lastNext=null;save();renderPrayer();renderToday();renderSettings()}
+function setPt(pt){S.pt=pt;lastNext=null;save();renderPrayer();renderToday();renderSettings();renderSetup()}
 
-function render(){applyTheme();renderHeader();renderPrayer();renderToday();renderTasbih();renderDuas();renderReview();renderSettings()}
+/* ---------- first-run setup ---------- */
+const STARTERS=[["Read 1 page of Quran"],["Morning adhkar"],["Gym",[0,2,4]],["Walk 30 minutes"],["Drink 8 glasses of water"],["No phone after Isha"],["Sleep before 11"],["Read a book"]];
+const picked=new Set();
+function renderSetup(){
+ const on=!!S.fresh,was=!$("setup").hidden;
+ $("setup").hidden=!on;
+ for(const el of [document.querySelector(".wrap"),document.querySelector("nav")])el.inert=on;
+ if(!on)return;
+ $("sucur").textContent=S.pt?S.pt.name+(S.pt.auto?" (from your time zone)":""):"Not set";
+ for(const b of $("suhab").children)b.setAttribute("aria-pressed",picked.has(+b.dataset.st));
+ if(!was)$("suh").focus();
+}
+$("suhab").innerHTML=STARTERS.map(([n,days],i)=>`<button type="button" data-st="${i}">${n}${days?` <small>${daysLabel(days)}</small>`:""}</button>`).join("");
+$("suhab").addEventListener("click",e=>{const b=e.target.closest("[data-st]");if(!b)return;const i=+b.dataset.st;picked.has(i)?picked.delete(i):picked.add(i);renderSetup()});
+$("sugo").addEventListener("click",()=>{
+ S.habits=[...picked].sort((a,b)=>a-b).map(i=>({id:"h"+(i+1),name:STARTERS[i][0],days:STARTERS[i][1]||[0,1,2,3,4,5,6]}));
+ picked.clear();delete S.fresh;go("today");commit();toast("You're all set. Bismillah.");$("greet").focus();
+});
+$("surest").addEventListener("click",()=>$("bfile").click());
+
+function render(){applyTheme();renderHeader();renderPrayer();renderToday();renderTasbih();renderDuas();renderReview();renderSettings();renderSetup()}
 function toast(msg,fn){clearTimeout(tt);$("tmsg").textContent=msg;undo=fn||null;$("tundo").hidden=!fn;$("toast").classList.add("show");tt=setTimeout(()=>$("toast").classList.remove("show"),4000)}
 const commit=()=>{save();render();checkMs()};
 
@@ -378,16 +389,20 @@ let st2;
 for(const f of ["good","imp","goal"])$("rv-"+f).addEventListener("input",e=>{const wk=monday(0);S.rev[wk]=S.rev[wk]||{};S.rev[wk][f]=e.target.value;save();$("rsaved").classList.add("on");clearTimeout(st2);st2=setTimeout(()=>$("rsaved").classList.remove("on"),1200)});
 
 /* ---------- events: settings ---------- */
-$("csearch").addEventListener("input",e=>{const q=e.target.value.trim().toLowerCase();
- const res=q?CITIES.map((c,i)=>[c,i]).filter(([c])=>(c[0]+" "+c[1]).toLowerCase().includes(q)).sort((a,b)=>(b[0][0].toLowerCase().startsWith(q))-(a[0][0].toLowerCase().startsWith(q))).slice(0,8):[];
- $("cres").innerHTML=q&&!res.length?`<div class="empty">No match. Try a nearby big city, or use your location.</div>`:res.map(([c,i])=>`<button data-ci="${i}">${esc(c[0])}<span>${esc(c[1])}</span></button>`).join("")});
-$("cres").addEventListener("click",e=>{const b=e.target.closest("[data-ci]");if(!b)return;const c=CITIES[+b.dataset.ci];setPt(cityPt(c));$("csearch").value="";$("cres").innerHTML="";toast("Prayer times set for "+c[0]);burst($("ptcur"),14,50)});
-$("geo").addEventListener("click",()=>{
- const fail=()=>toast("Location isn't available here. Search for your city instead.");
- try{if(!navigator.geolocation)return fail();$("geo").textContent="Locating…";
-  navigator.geolocation.getCurrentPosition(p=>{$("geo").textContent="Use my location";const lat=Math.round(p.coords.latitude*100)/100,lng=Math.round(p.coords.longitude*100)/100;
-   setPt({name:"My location",lat,lng,tz:devTz,method:defMethod(devTz),asr:defAsr(devTz),auto:false});toast("Prayer times set for your location")},
-   ()=>{$("geo").textContent="Use my location";fail()},{timeout:10000,maximumAge:36e5})}catch(e){$("geo").textContent="Use my location";fail()}});
+function cityPicker(input,results,geo){
+ const inp=$(input),res=$(results),btn=$(geo);
+ inp.addEventListener("input",()=>{const q=inp.value.trim().toLowerCase();
+  const hits=q?CITIES.map((c,i)=>[c,i]).filter(([c])=>(c[0]+" "+c[1]).toLowerCase().includes(q)).sort((a,b)=>(b[0][0].toLowerCase().startsWith(q))-(a[0][0].toLowerCase().startsWith(q))).slice(0,8):[];
+  res.innerHTML=q&&!hits.length?`<div class="empty">No match. Try a nearby big city, or use your location.</div>`:hits.map(([c,i])=>`<button type="button" data-ci="${i}">${esc(c[0])}<span>${esc(c[1])}</span></button>`).join("")});
+ res.addEventListener("click",e=>{const b=e.target.closest("[data-ci]");if(!b)return;const c=CITIES[+b.dataset.ci];setPt(cityPt(c));inp.value="";res.innerHTML="";inp.focus();if(!S.fresh)toast("Prayer times set for "+c[0])});
+ btn.addEventListener("click",()=>{
+  const done=()=>btn.textContent="Use my location",fail=()=>{done();toast("Location isn't available here. Search for your city instead.")};
+  try{if(!navigator.geolocation)return fail();btn.textContent="Locating…";
+   navigator.geolocation.getCurrentPosition(p=>{done();const lat=Math.round(p.coords.latitude*100)/100,lng=Math.round(p.coords.longitude*100)/100;
+    setPt({name:"My location",lat,lng,tz:devTz,method:defMethod(devTz),asr:defAsr(devTz),auto:false});if(!S.fresh)toast("Prayer times set for your location")},fail,{timeout:10000,maximumAge:36e5})}catch(e){fail()}});
+}
+cityPicker("csearch","cres","geo");
+cityPicker("sucity","sures","sugeo");
 $("pmethod").addEventListener("change",e=>{if(!S.pt)return;S.pt.method=e.target.value;setPt(S.pt)});
 $("pasr").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||!S.pt)return;S.pt.asr=+b.dataset.a;setPt(S.pt)});
 $("sw").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;S.pal=+b.dataset.p;S.custom=null;commit();burst($("sw").querySelector(`[data-p="${b.dataset.p}"] .orb`),14,50)});

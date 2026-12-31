@@ -8,7 +8,7 @@ From a review on 31 Dec 2026, using Vercel's Web Interface Guidelines skill and 
 - [x] Remove the calorie counter
 - [x] Remove the focus timer
 - [x] Remove the widget draft: it only ran inside the Claude app (still in git history)
-- [ ] Replace sample data with a short first-run setup: pick your city, pick 2 or 3 habits
+- [x] Replace sample data with a short first-run setup: pick your city, pick 2 or 3 habits
 - [x] Export and import a JSON backup in Settings
 - [x] Accessibility: give the bottom nav buttons names screen readers can read on phones, add a `<main>` landmark
 - [x] Food sheet: `overscroll-behavior: contain`

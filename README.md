@@ -2,6 +2,7 @@
 
 A calm, glossy daily companion for Muslims who want to grow a little every day.
 
+- **First run**: pick your city and a few habits, or restore a backup
 - **Today**: prayer times with a live countdown to the next prayer, progress ring, five daily prayers checklist (marks late prayers), habits on chosen days with streaks, mood check-in and a daily journal prompt, verse of the day
 - **Dhikr**: tasbih counter (after-salah 33/33/34 or single phrases) and 20 duas from the Quran
 - **Review**: weekly stats and insights, milestone badges with progress to the next ones, 14-day mood chart, journal history, reflection prompts, 5-week heat map

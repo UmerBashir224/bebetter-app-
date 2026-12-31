@@ -233,6 +233,17 @@ details summary::-webkit-details-marker{display:none}
 .nu .meter{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:6px}
 .nu .meter i{display:block;height:100%;background:var(--grad);border-radius:3px}
 .nu>span{color:var(--mut);font-size:13px;white-space:nowrap}
+/* first-run setup */
+.setup{position:fixed;inset:0;z-index:5;overflow-y:auto;overscroll-behavior:contain;display:grid;place-items:center;padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));background:color-mix(in oklab,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.suc{width:min(460px,100%);animation:cin .6s cubic-bezier(.2,.8,.2,1) both}
+.suc h2{font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.03em;margin:14px 0 4px}
+.suc h3{font-size:17px;margin:0;font-weight:700}
+.suc p{margin:0}.suc>p.sub{font-size:14px}
+.suc .ch{margin:24px 0 2px}
+.suc .add .ghost{min-height:44px}.suc .add input{flex:1 1 180px}
+.suc>.btn,.suc>.ghost{width:100%;min-height:48px}.suc>.btn{margin:14px 0 8px}
+.chips.wrapc{flex-wrap:wrap;margin-top:12px}.wrapc button{color:var(--ink)}.wrapc small{font-size:12px;opacity:.8}
+h1:focus,h2:focus{outline:none}
 .ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;background:color-mix(in oklab,var(--bg) 60%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .ov[hidden]{display:none}
 .ovc{text-align:center;max-width:340px;display:grid;justify-items:center;gap:6px;animation:ovin .6s var(--spring)}
