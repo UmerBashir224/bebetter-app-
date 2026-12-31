@@ -22,7 +22,11 @@ window.BB_BACKUP = (() => {
 
   function habit(h) {
     const days = [0, 1, 2, 3, 4, 5, 6].filter(d => list(h.days).includes(d));
-    return { id: str(h.id), name: str(h.name), days: days.length ? days : [0, 1, 2, 3, 4, 5, 6] };
+    const out = { id: str(h.id), name: str(h.name), days: days.length ? days : [0, 1, 2, 3, 4, 5, 6] };
+    if ([0, 1, 2, 3, 4].includes(h.p)) out.p = h.p; // the prayer it follows; none means any time
+    if (Number.isFinite(h.g) && h.g >= 1) out.g = int(h.g, 1, 9999, 1); // amount and its unit
+    if (out.g && typeof h.u === "string") out.u = h.u;
+    return out;
   }
 
   function task(t) {
@@ -42,6 +46,10 @@ window.BB_BACKUP = (() => {
     if ("mo" in d) out.mo = int(d.mo, 0, 5, 0);
     if ("j" in d) out.j = str(d.j);
     if ("t" in d) out.t = objects(d.t).map(task).filter(t => t.id);
+    if (isObj(d.c)) out.c = Object.fromEntries(Object.entries(d.c).filter(([, n]) => Number.isFinite(n)).map(([id, n]) => [id, int(n, 0, 9999, 0)])); // amounts so far
+    if (Array.isArray(d.v)) out.v = [0, 1].map(i => int(d.v[i], 0, 1e4, 0)); // habits done and planned that day
+    if (d.ex) out.ex = 1; // excused from prayer
+    if (d.qk) out.qk = 1; // already asked about unmarked prayers
     if (d.x) out.x = 1; // sample history
     return out;
   }
@@ -71,6 +79,7 @@ window.BB_BACKUP = (() => {
       ms: isObj(d.ms) ? Object.fromEntries(Object.entries(d.ms).filter(([, k]) => typeof k === "string" && isDate(k))) : null,
       habits: objects(d.habits).map(habit).filter(h => h.id && h.name && !seen.has(h.id) && seen.add(h.id)),
       log: byDate(d.log, day),
+      q: [0, 1, 2, 3, 4].map(i => int(list(d.q)[i], 0, 99999, 0)), // prayers to make up
       sample: !!d.sample,
     };
     if ("pt" in d) out.pt = place(d.pt, known.methods);
