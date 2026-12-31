@@ -2,8 +2,6 @@
 const V=window.BB_VERSES;
 const DUAS=window.BB_DUAS;
 const CITIES=window.BB_CITIES||[];
-const FOODS=window.BB_FOODS||[];
-const MEALS=["Breakfast","Lunch","Dinner","Snacks"];
 const PRAY=[["Fajr","الفجر"],["Dhuhr","الظهر"],["Asr","العصر"],["Maghrib","المغرب"],["Isha","العشاء"]];
 const PH=[["سُبْحَانَ ٱللَّهِ","SubhanAllah","Glory be to Allah"],["ٱلْحَمْدُ لِلَّهِ","Alhamdulillah","All praise is for Allah"],["ٱللَّهُ أَكْبَرُ","Allahu Akbar","Allah is the Greatest"],["أَسْتَغْفِرُ ٱللَّهَ","Astaghfirullah","I seek Allah's forgiveness"],["لَا إِلَٰهَ إِلَّا ٱللَّهُ","La ilaha illallah","There is no god but Allah"]];
 const AFTER=[33,33,34];
@@ -25,7 +23,6 @@ const back=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);
 const tk=()=>key(back(0));
 const wd=k=>(new Date(k+"T12:00").getDay()+6)%7;
 const wkOff=()=>(new Date().getDay()+6)%7;
-const mmss=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
 const dayNum=()=>{const n=new Date();return Math.floor(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/864e5)};
 const devTz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC"}catch(e){return "UTC"}})();
 let S,editing=false,undo=null,tt,cat="All",ac=null,addDays=[0,1,2,3,4,5,6];
@@ -67,43 +64,22 @@ const defAsr=tz=>/Karachi|Kolkata|Dhaka|Kabul|Tashkent|Almaty/.test(tz)?2:1;
 function cityPt(c,auto){return {name:c[0],lat:c[2],lng:c[3],tz:c[4],method:defMethod(c[4]),asr:defAsr(c[4]),auto:!!auto}}
 
 /* ---------- state ---------- */
-function seed(){
- const habits=[["h1","Drink 8 glasses of water",[0,1,2,3,4,5,6]],["h2","Read 1 page of Quran",[0,1,2,3,4,5,6]],["h3","Gym",[0,2,4]],["h4","No phone after Isha",[0,1,2,3,4,5,6]]].map(([id,name,days])=>({id,name,days}));
- const log={};let r=7;const rnd=()=>(r=r*16807%2147483647)/2147483647;
- const fe=(n,q,m)=>{const f=FOODS.find(x=>x[0]==n);return f?{n:f[0],sv:f[1],c:f[2],p:f[3],q,m}:null};
- const pk=a=>a[Math.floor(rnd()*a.length)];
- const FB=[[["Oats, dry",1],["Banana",1],["Milk, semi-skimmed",1]],[["Egg",2],["Toast with butter",2]],[["Greek yogurt, 0% fat",1],["Granola",1],["Blueberries",1]]];
- const FL=[[["Chicken shawarma wrap",1]],[["Chicken curry",1],["Rice, cooked",1]],[["Daal",1],["Roti / chapati",2]],[["Chicken salad sandwich",1],["Apple",1]]];
- const FD=[[["Chicken biryani",1]],[["Salmon, cooked",1.5],["Baked potato",1],["Broccoli",1]],[["Spaghetti bolognese",1]],[["Lamb, roasted",1.5],["Rice, cooked",1],["Mixed salad",1]]];
- const FS=[["Medjool date",3],["Almonds",1],["Chai, sweetened",1],["Apple",1],["Protein bar",1],["Dark chocolate",1]];
- const meals=()=>[...pk(FB).map(x=>fe(x[0],x[1],0)),...pk(FL).map(x=>fe(x[0],x[1],1)),...pk(FD).map(x=>fe(x[0],x[1],2)),...[pk(FS),pk(FS)].slice(0,1+Math.floor(rnd()*2)).map(x=>fe(x[0],x[1],3))].filter(Boolean);
- const tasks=["Study","Deep work","Read","Revision"];
- const notes=["Prayed Fajr at the masjid, felt calm all morning.","Grateful for a long call with my mum.","Tired today but still finished my Quran page.","A walk after Asr cleared my head.","Learned the meaning of Surah Al-Asr.","Helped a friend move flat, felt good to be useful.","Hard day at work. Dhikr on the bus helped.","Cooked for the family and we ate together."];
- for(let n=1;n<=24;n++){const k=key(back(n));
-  const s=PRAY.map((_,i)=>rnd()<(n<9?.97:.8)-(i==0?.1:0)?(rnd()<.15?2:1):0);
-  const h=habits.filter((x,i)=>x.days.includes(wd(k))&&rnd()<[.9,.85,.8,.5][i]+(n<5?.15:0)).map(x=>x.id);
-  const f=[];for(let j=0;j<Math.floor(rnd()*3);j++)f.push({m:25,l:tasks[Math.floor(rnd()*4)]});
-  const mo=rnd()<.85?Math.min(5,Math.max(1,Math.round(2.6+rnd()*2.6))):0;
-  log[k]={s,h,d:Math.round(rnd()*3)*100,f,mo,j:rnd()<.45?notes[Math.floor(rnd()*notes.length)]:"",fd:rnd()<.9?meals():[],x:1}}
- log[tk()]={s:[1,1,0,0,0],h:["h1"],d:33,f:[{m:25,l:"Study"}],mo:4,j:"",fd:[fe("Oats, dry",1,0),fe("Banana",1,0),fe("Milk, semi-skimmed",1,0),fe("Chicken shawarma wrap",1,1),fe("Medjool date",3,3)].filter(Boolean)};
- return {habits,log,sample:true};
-}
+// A new user starts empty; "fresh" keeps the first-run setup on screen until it's finished.
+const blank=()=>({habits:[],log:{},sample:false,fresh:true});
 function load(){try{const j=JSON.parse(localStorage.getItem(K));if(j&&j.habits&&j.log)return j}catch(e){}return null}
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}cloudSave()}
 function norm(j){
-S=Object.assign({pal:0,custom:null,mode:"auto",vo:{},fav:[],tb:{m:"after",i:0,n:0,t:33},fo:{dur:25,label:"",end:null,left:null,brk:false},rev:{},ms:null,cal:null},j||seed());
-S.cal=Object.assign({on:true,goal:2000,pro:100,src:"default",my:[],prof:{u:"m",sex:"m",age:"",w:"",h:"",ft:"",in:"",act:"1.55",aim:"keep"}},S.cal||{});
+S=Object.assign({pal:0,custom:null,mode:"auto",vo:{},fav:[],tb:{m:"after",i:0,n:0,t:33},rev:{},ms:null},j||blank());
 if(!("pt" in S)){const c=CITIES.find(c=>c[4]==devTz);S.pt=c?cityPt(c,true):null}}
 norm(load());
 
 const day=k=>S.log[k]||{s:[0,0,0,0,0],h:[]};
-const edit=k=>{const d=S.log[k]||(S.log[k]={s:[0,0,0,0,0],h:[]});d.f=d.f||[];d.d=d.d||0;return d};
+const edit=k=>{const d=S.log[k]||(S.log[k]={s:[0,0,0,0,0],h:[]});d.d=d.d||0;return d};
 const sched=(h,k)=>!h.days||h.days.includes(wd(k));
 const hList=k=>S.habits.filter(h=>sched(h,k));
 const sCount=k=>day(k).s.filter(Boolean).length;
 const hCount=k=>{const d=day(k);return hList(k).filter(h=>d.h.includes(h.id)).length};
 const frac=k=>{const t=5+hList(k).length;return t?(sCount(k)+hCount(k))/t:0};
-const fMin=k=>(day(k).f||[]).reduce((a,b)=>a+b.m,0);
 const allSalah=k=>day(k).s.every(Boolean);
 function streak(test){let n=test(tk())?0:1,c=0;while(test(key(back(n)))){c++;n++}return c}
 function hStreak(h){const k0=tk();let n=sched(h,k0)&&!day(k0).h.includes(h.id)?1:0,c=0;for(let g=0;g<800;g++,n++){const k=key(back(n));if(!sched(h,k))continue;if(day(k).h.includes(h.id))c++;else break}return c}
@@ -137,9 +113,7 @@ function msList(){
  for(const n of [3,7,14,30,60,100,365])L.push({id:"s"+n,n,goal:n,unit:"days",title:n+"-day salah streak",short:"Salah streak",val:ss});
  for(const h of S.habits){const st=hStreak(h);for(const n of [7,21,30,66,100,365])L.push({id:"h:"+h.id+":"+n,n,goal:n,unit:"days",title:n+"-day streak: "+h.name,short:h.name,val:st})}
  const dt=logs.reduce((a,d)=>a+(d.d||0),0);for(const n of [1000,10000,100000])L.push({id:"d"+n,n:n/1000+"k",goal:n,unit:"dhikr",title:n.toLocaleString()+" dhikr",short:"Dhikr",val:dt});
- const fh=logs.reduce((a,d)=>a+(d.f||[]).reduce((x,y)=>x+y.m,0),0)/60;for(const n of [10,50,100])L.push({id:"f"+n,n,goal:n,unit:"hours",title:n+" hours of focus",short:"Focus",val:fh});
  const je=logs.filter(d=>d.j&&d.j.trim()).length;for(const n of [7,30,100])L.push({id:"j"+n,n,goal:n,unit:"entries",title:n+" journal entries",short:"Journal",val:je});
- if(S.cal.on){const fdays=logs.filter(d=>d.fd&&d.fd.length).length;for(const n of [7,30,100])L.push({id:"c"+n,n,goal:n,unit:"days",title:n+" days of food logged",short:"Food log",val:fdays})}
  return L;
 }
 const msq=[];
@@ -195,7 +169,7 @@ function renderToday(){
  const k=tk(),d=day(k),sc=sCount(k),hs=hList(k),hc=hCount(k);
  setRing($("ringfg"),64,frac(k));countTo($("pct"),Math.round(frac(k)*100),"%");
  const ss=streak(allSalah);
- $("stats").innerHTML=[["Prayers",sc+" of 5"],["Habits",hc+" of "+hs.length],...((d.t||[]).length?[["Tasks",d.t.filter(x=>x.d).length+" of "+d.t.length]]:[]),["Salah streak",ss+(ss==1?" day":" days")],["Dhikr · focus",(d.d||0)+" · "+fMin(k)+" min"],...(S.cal.on?[["Calories",nf(kcal(k))+" of "+nf(S.cal.goal)]]:[])].map(([a,b])=>`<div class="stat"><span>${a}</span><strong>${b}</strong></div>`).join("");
+ $("stats").innerHTML=[["Prayers",sc+" of 5"],["Habits",hc+" of "+hs.length],...((d.t||[]).length?[["Tasks",d.t.filter(x=>x.d).length+" of "+d.t.length]]:[]),["Salah streak",ss+(ss==1?" day":" days")],["Dhikr",d.d||0]].map(([a,b])=>`<div class="stat"><span>${a}</span><strong>${b}</strong></div>`).join("");
  $("scount").textContent=sc==5?"All prayed, alhamdulillah":sc+" of 5 prayed";
  const T=S.pt?times(0):null;
  $("salah").innerHTML=PRAY.map(([n,ar],i)=>`<button class="row${d.s[i]?" on":""}" data-s="${i}" aria-pressed="${!!d.s[i]}"><span class="tick">${CHK}</span><span class="nm"><span>${pname(i)}</span></span>${d.s[i]==2?'<span class="tag">Late</span>':""}${T?`<span class="pt-t">${fmt(T[P5[i]])}</span>`:""}<span class="arn" lang="ar">${ar}</span></button>`).join("");
@@ -263,45 +237,16 @@ function renderDuas(){
  $("duas").innerHTML=list.length?list.map(([d,i],j)=>`<div class="dua" style="--j:${j}"><div class="dh"><div><strong>${esc(d[1])}</strong><span class="sub">${esc(d[0])} · ${esc(d[4])}</span></div><div style="display:flex;gap:6px"><button class="star" data-cp="${i}" aria-label="Copy dua"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button><button class="star" data-fav="${i}" aria-pressed="${S.fav.includes(i)}" aria-label="Save dua">${STAR}</button></div></div><p class="ar" lang="ar">${esc(d[2])}</p><p class="en">${esc(d[3])}</p></div>`).join(""):`<div class="empty">Tap the star on any dua to save it here.</div>`;
 }
 
-/* ---------- focus ---------- */
-let ftimer=null;
-function fRem(){const f=S.fo;return f.end?Math.max(0,(f.end-Date.now())/1000):f.left!=null?f.left:(f.brk?5:f.dur)*60}
-function renderFocus(){
- const f=S.fo,tot=(f.brk?5:f.dur)*60,rem=fRem();
- $("fpre").innerHTML=[15,25,45,60].map(m=>`<button data-d="${m}" aria-pressed="${!f.brk&&f.dur==m}">${m} min</button>`).join("");
- $("ftime").textContent=mmss(Math.ceil(rem));setRing($("fring"),66,1-rem/tot);
- $("flab").textContent=f.end?(f.brk?"Break":"Focusing"):f.left!=null?"Paused":f.brk?"Break ready":"Ready";
- $("fmode").textContent=f.brk?"5 minute break":"Focus session";
- $("fgo").textContent=f.end?"Pause":f.left!=null?"Resume":f.brk?"Start break":"Start";
- if(document.activeElement!=$("flabel"))$("flabel").value=f.label||"";
- const ss=day(tk()).f||[];
- $("ftot").textContent=ss.length+(ss.length==1?" session · ":" sessions · ")+fMin(tk())+" min";
- $("fsess").innerHTML=ss.length?ss.slice().reverse().map(s=>`<div class="sess">${esc(s.l||"Focus")}<span>${s.m} min</span></div>`).join(""):`<div class="empty">No sessions yet today.</div>`;
-}
-function fTick(){
- const f=S.fo;if(!f.end){clearInterval(ftimer);ftimer=null;return}
- if(Date.now()>=f.end){fDone();return}
- const tot=(f.brk?5:f.dur)*60,rem=fRem();$("ftime").textContent=mmss(Math.ceil(rem));setRing($("fring"),66,1-rem/tot);
- document.title=mmss(Math.ceil(rem))+" · BeBetter";
-}
-function fDone(){
- const f=S.fo;f.end=null;f.left=null;clearInterval(ftimer);ftimer=null;document.title="BeBetter";
- if(!f.brk){edit(tk()).f.push({m:f.dur,l:f.label||"Focus"});f.brk=true;toast("Session done. Take a short break.");burst($("fring"),40,200,true)}
- else{f.brk=false;toast("Break over. Ready when you are.")}
- chime();buzz([60,80,60]);save();renderFocus();renderToday();setTimeout(()=>checkMs(),1200);
-}
-function fStart(){const f=S.fo;f.end=Date.now()+fRem()*1000;f.left=null;save();if(!ftimer)ftimer=setInterval(fTick,250);renderFocus()}
-
 /* ---------- review ---------- */
 const monday=n=>key(back(wkOff()+n*7));
 function renderReview(){
  const off=wkOff(),days=off+1,wk=monday(0);
  const sum=(from,to,fn)=>{let t=0;for(let n=from;n<=to;n++)t+=fn(key(back(n)));return t};
  const pw=sum(0,off,sCount),pl=sum(off+1,off+7,sCount),hw=sum(0,off,hCount),hpos=sum(0,off,k=>hList(k).length);
- const fw=sum(0,off,fMin),dw=sum(0,off,k=>day(k).d||0);
+ const dw=sum(0,off,k=>day(k).d||0);
  $("rwk").textContent="From "+back(off).toLocaleDateString(undefined,{day:"numeric",month:"short"});
  const diff=pw-sum(off+1,off+1+off,sCount);
- $("rbig").innerHTML=[[pw+"/"+days*5,"prayers",diff?`<span class="d ${diff>0?"up":"dn"}">${diff>0?"↑":"↓"}${Math.abs(diff)}</span>`:""],[(hpos?Math.round(hw/hpos*100):0)+"%","habits done",""],[fw,"focus minutes",""],[dw,"dhikr",""]].map(([a,b,c])=>`<div><strong>${a}${c}</strong><span class="sub">${b}</span></div>`).join("");
+ $("rbig").innerHTML=[[pw+"/"+days*5,"prayers",diff?`<span class="d ${diff>0?"up":"dn"}">${diff>0?"↑":"↓"}${Math.abs(diff)}</span>`:""],[(hpos?Math.round(hw/hpos*100):0)+"%","habits done",""],[dw,"dhikr",""]].map(([a,b,c])=>`<div><strong>${a}${c}</strong><span class="sub">${b}</span></div>`).join("");
  let best=0,bk=tk();for(let n=0;n<=off;n++){const f=frac(key(back(n)));if(f>best){best=f;bk=key(back(n))}}
  const bd=new Date(bk+"T12:00").toLocaleDateString(undefined,{weekday:"long"});
  const weak=S.habits.map(h=>{let sc=0,dn=0;for(let n=0;n<=off;n++){const k=key(back(n));if(sched(h,k)){sc++;if(day(k).h.includes(h.id))dn++}}return [h,dn,sc]}).filter(x=>x[2]).sort((a,b)=>a[1]/a[2]-b[1]/b[2])[0];
@@ -309,8 +254,7 @@ function renderReview(){
  const late=sum(0,off,k=>day(k).s.filter(v=>v==2).length);
  const moods=[];for(let n=0;n<=off;n++){const m=day(key(back(n))).mo;if(m)moods.push(m)}
  const avg=moods.length?moods.reduce((a,b)=>a+b,0)/moods.length:0;
- const kd=[];if(S.cal.on)for(let n=0;n<=off;n++){const v=kcal(key(back(n)));if(v)kd.push(v)}
- $("rins").innerHTML=[["Best day",bd+" · "+Math.round(best*100)+"%"],weak?["Needs attention",weak[0].name+" · "+weak[1]+"/"+weak[2]]:null,mp[1]<days?["Most missed prayer",mp[0]+" · "+mp[1]+"/"+days]:["Prayers","None missed this week"],pw?["Prayed on time",(pw-late)+" of "+pw]:null,avg?["Average mood",MOODS[Math.round(avg)-1]]:null,kd.length?["Average calories",nf(kd.reduce((a,b)=>a+b,0)/kd.length)+" kcal · goal "+nf(S.cal.goal)]:null,["Last week",pl+"/35 prayers"]].filter(Boolean).map(([a,b])=>`<div><span>${a}</span><strong>${esc(b)}</strong></div>`).join("");
+ $("rins").innerHTML=[["Best day",bd+" · "+Math.round(best*100)+"%"],weak?["Needs attention",weak[0].name+" · "+weak[1]+"/"+weak[2]]:null,mp[1]<days?["Most missed prayer",mp[0]+" · "+mp[1]+"/"+days]:["Prayers","None missed this week"],pw?["Prayed on time",(pw-late)+" of "+pw]:null,avg?["Average mood",MOODS[Math.round(avg)-1]]:null,["Last week",pl+"/35 prayers"]].filter(Boolean).map(([a,b])=>`<div><span>${a}</span><strong>${esc(b)}</strong></div>`).join("");
  const lg=(S.rev[monday(1)]||{}).goal;
  $("lastgoal").innerHTML=lg?`<div class="goal"><small>Your goal for this week</small><strong>${esc(lg)}</strong></div>`:"";
  const r=S.rev[wk]||{};for(const f of ["good","imp","goal"]){const el=$("rv-"+f);if(document.activeElement!=el)el.value=r[f]||""}
@@ -351,15 +295,35 @@ function renderSettings(){
  $("cpick").value=S.custom||PAL[S.pal][1];
  for(const b of $("mode").children)b.setAttribute("aria-pressed",b.dataset.m==S.mode);
  const p=S.pt;
+ $("smpl").hidden=!S.sample;
  $("ptcur").textContent=p?p.name+(p.auto?" (from your time zone)":""):"Not set";
  $("pmethod").innerHTML=Object.entries(METHODS).map(([k,m])=>`<option value="${k}"${p&&p.method==k?" selected":""}>${m[0]}</option>`).join("");
  $("pmethod").disabled=!p;
  for(const b of $("pasr").children)b.setAttribute("aria-pressed",!!p&&+b.dataset.a==p.asr);
- for(const b of $("calon").children)b.setAttribute("aria-pressed",(b.dataset.v=="1")==S.cal.on);
 }
-function setPt(pt){S.pt=pt;lastNext=null;save();renderPrayer();renderToday();renderSettings()}
+function setPt(pt){S.pt=pt;lastNext=null;save();renderPrayer();renderToday();renderSettings();renderSetup()}
 
-function render(){applyTheme();applyFeatures();renderHeader();renderPrayer();renderToday();renderTasbih();renderDuas();renderFocus();renderFood();renderReview();renderSettings()}
+/* ---------- first-run setup ---------- */
+const STARTERS=[["Read 1 page of Quran"],["Morning adhkar"],["Gym",[0,2,4]],["Walk 30 minutes"],["Drink 8 glasses of water"],["No phone after Isha"],["Sleep before 11"],["Read a book"]];
+const picked=new Set();
+function renderSetup(){
+ const on=!!S.fresh,was=!$("setup").hidden;
+ $("setup").hidden=!on;
+ for(const el of [document.querySelector(".wrap"),document.querySelector("nav")])el.inert=on;
+ if(!on)return;
+ $("sucur").textContent=S.pt?S.pt.name+(S.pt.auto?" (from your time zone)":""):"Not set";
+ for(const b of $("suhab").children)b.setAttribute("aria-pressed",picked.has(+b.dataset.st));
+ if(!was)$("suh").focus();
+}
+$("suhab").innerHTML=STARTERS.map(([n,days],i)=>`<button type="button" data-st="${i}">${n}${days?` <small>${daysLabel(days)}</small>`:""}</button>`).join("");
+$("suhab").addEventListener("click",e=>{const b=e.target.closest("[data-st]");if(!b)return;const i=+b.dataset.st;picked.has(i)?picked.delete(i):picked.add(i);renderSetup()});
+$("sugo").addEventListener("click",()=>{
+ S.habits=[...picked].sort((a,b)=>a-b).map(i=>({id:"h"+(i+1),name:STARTERS[i][0],days:STARTERS[i][1]||[0,1,2,3,4,5,6]}));
+ picked.clear();delete S.fresh;go("today");commit();toast("You're all set. Bismillah.");$("greet").focus();
+});
+$("surest").addEventListener("click",()=>$("bfile").click());
+
+function render(){applyTheme();renderHeader();renderPrayer();renderToday();renderTasbih();renderDuas();renderReview();renderSettings();renderSetup()}
 function toast(msg,fn){clearTimeout(tt);$("tmsg").textContent=msg;undo=fn||null;$("tundo").hidden=!fn;$("toast").classList.add("show");tt=setTimeout(()=>$("toast").classList.remove("show"),4000)}
 const commit=()=>{save();render();checkMs()};
 
@@ -420,27 +384,25 @@ $("duas").addEventListener("click",e=>{
   if(cat=="Saved")renderDuas();else{f.setAttribute("aria-pressed",!on);if(!on)burst(f,10,34)}toast(on?"Removed from saved":"Saved");return}
  const c=e.target.closest("[data-cp]");if(c){const d=DUAS[+c.dataset.cp];copy(d[2]+"\n\n"+d[3]+"\n— "+d[4],"Dua copied")}});
 
-/* ---------- events: focus ---------- */
-$("fpre").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;const f=S.fo;f.dur=+b.dataset.d;f.brk=false;f.end=null;f.left=null;save();renderFocus()});
-$("fgo").addEventListener("click",()=>{const f=S.fo;wake();if(f.end){f.left=fRem();f.end=null;save();renderFocus();document.title="BeBetter"}else fStart()});
-$("freset").addEventListener("click",()=>{const f=S.fo;f.end=null;f.left=null;f.brk=false;save();renderFocus();document.title="BeBetter"});
-$("flabel").addEventListener("input",e=>{S.fo.label=e.target.value;save()});
-
 /* ---------- events: review ---------- */
 let st2;
 for(const f of ["good","imp","goal"])$("rv-"+f).addEventListener("input",e=>{const wk=monday(0);S.rev[wk]=S.rev[wk]||{};S.rev[wk][f]=e.target.value;save();$("rsaved").classList.add("on");clearTimeout(st2);st2=setTimeout(()=>$("rsaved").classList.remove("on"),1200)});
 
 /* ---------- events: settings ---------- */
-$("csearch").addEventListener("input",e=>{const q=e.target.value.trim().toLowerCase();
- const res=q?CITIES.map((c,i)=>[c,i]).filter(([c])=>(c[0]+" "+c[1]).toLowerCase().includes(q)).sort((a,b)=>(b[0][0].toLowerCase().startsWith(q))-(a[0][0].toLowerCase().startsWith(q))).slice(0,8):[];
- $("cres").innerHTML=q&&!res.length?`<div class="empty">No match. Try a nearby big city, or use your location.</div>`:res.map(([c,i])=>`<button data-ci="${i}">${esc(c[0])}<span>${esc(c[1])}</span></button>`).join("")});
-$("cres").addEventListener("click",e=>{const b=e.target.closest("[data-ci]");if(!b)return;const c=CITIES[+b.dataset.ci];setPt(cityPt(c));$("csearch").value="";$("cres").innerHTML="";toast("Prayer times set for "+c[0]);burst($("ptcur"),14,50)});
-$("geo").addEventListener("click",()=>{
- const fail=()=>toast("Location isn't available here. Search for your city instead.");
- try{if(!navigator.geolocation)return fail();$("geo").textContent="Locating…";
-  navigator.geolocation.getCurrentPosition(p=>{$("geo").textContent="Use my location";const lat=Math.round(p.coords.latitude*100)/100,lng=Math.round(p.coords.longitude*100)/100;
-   setPt({name:"My location",lat,lng,tz:devTz,method:defMethod(devTz),asr:defAsr(devTz),auto:false});toast("Prayer times set for your location")},
-   ()=>{$("geo").textContent="Use my location";fail()},{timeout:10000,maximumAge:36e5})}catch(e){$("geo").textContent="Use my location";fail()}});
+function cityPicker(input,results,geo){
+ const inp=$(input),res=$(results),btn=$(geo);
+ inp.addEventListener("input",()=>{const q=inp.value.trim().toLowerCase();
+  const hits=q?CITIES.map((c,i)=>[c,i]).filter(([c])=>(c[0]+" "+c[1]).toLowerCase().includes(q)).sort((a,b)=>(b[0][0].toLowerCase().startsWith(q))-(a[0][0].toLowerCase().startsWith(q))).slice(0,8):[];
+  res.innerHTML=q&&!hits.length?`<div class="empty">No match. Try a nearby big city, or use your location.</div>`:hits.map(([c,i])=>`<button type="button" data-ci="${i}">${esc(c[0])}<span>${esc(c[1])}</span></button>`).join("")});
+ res.addEventListener("click",e=>{const b=e.target.closest("[data-ci]");if(!b)return;const c=CITIES[+b.dataset.ci];setPt(cityPt(c));inp.value="";res.innerHTML="";inp.focus();if(!S.fresh)toast("Prayer times set for "+c[0])});
+ btn.addEventListener("click",()=>{
+  const done=()=>btn.textContent="Use my location",fail=()=>{done();toast("Location isn't available here. Search for your city instead.")};
+  try{if(!navigator.geolocation)return fail();btn.textContent="Locating…";
+   navigator.geolocation.getCurrentPosition(p=>{done();const lat=Math.round(p.coords.latitude*100)/100,lng=Math.round(p.coords.longitude*100)/100;
+    setPt({name:"My location",lat,lng,tz:devTz,method:defMethod(devTz),asr:defAsr(devTz),auto:false});if(!S.fresh)toast("Prayer times set for your location")},fail,{timeout:10000,maximumAge:36e5})}catch(e){fail()}});
+}
+cityPicker("csearch","cres","geo");
+cityPicker("sucity","sures","sugeo");
 $("pmethod").addEventListener("change",e=>{if(!S.pt)return;S.pt.method=e.target.value;setPt(S.pt)});
 $("pasr").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||!S.pt)return;S.pt.asr=+b.dataset.a;setPt(S.pt)});
 $("sw").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;S.pal=+b.dataset.p;S.custom=null;commit();burst($("sw").querySelector(`[data-p="${b.dataset.p}"] .orb`),14,50)});
@@ -449,110 +411,24 @@ $("mode").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!
 $("clrs").addEventListener("click",()=>{if(!S.sample){toast("No sample history left");return}const old=JSON.stringify(S.log),oms=JSON.stringify(S.ms);for(const k in S.log)if(S.log[k].x)delete S.log[k];S.sample=false;S.ms=null;checkMs(true);save();render();toast("Sample history cleared",()=>{S.log=JSON.parse(old);S.ms=JSON.parse(oms);S.sample=true;save();render()})});
 let armed=false;
 $("reset").addEventListener("click",()=>{if(!armed){armed=true;$("reset").textContent="Tap again to confirm";setTimeout(()=>{armed=false;$("reset").textContent="Reset all"},3000);return}
- armed=false;$("reset").textContent="Reset all";const old=JSON.stringify(S);S=Object.assign({},S,{habits:[],log:{},sample:false,vo:{},fav:[],rev:{},ms:{},cal:Object.assign({},S.cal,{my:[]}),tb:{m:"after",i:0,n:0,t:33},fo:{dur:25,label:"",end:null,left:null,brk:false}});save();render();toast("Everything reset",()=>{S=JSON.parse(old);save();render()})});
+ armed=false;$("reset").textContent="Reset all";const old=JSON.stringify(S);S=Object.assign({},S,{habits:[],log:{},sample:false,vo:{},fav:[],rev:{},ms:{},tb:{m:"after",i:0,n:0,t:33}});save();render();toast("Everything reset",()=>{S=JSON.parse(old);save();render()})});
+$("bexp").addEventListener("click",()=>{
+ const url=URL.createObjectURL(new Blob([BB_BACKUP.pack(S)],{type:"application/json"})),a=document.createElement("a");
+ a.href=url;a.download="bebetter-backup-"+tk()+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
+});
+$("bimp").addEventListener("click",()=>$("bfile").click());
+$("bfile").addEventListener("change",async e=>{
+ const file=e.target.files[0];e.target.value="";if(!file)return;
+ let data;
+ try{data=BB_BACKUP.unpack(await file.text(),{methods:Object.keys(METHODS),phrases:PH.length,duas:DUAS.length,palettes:PAL.length})}
+ catch(err){toast(err.name=="BackupError"?err.message:"Couldn't read that file");return}
+ const old=JSON.stringify(S),swap=j=>{norm(j);lastNext=null;checkMs(true);save();render()};
+ swap(data);toast("Backup restored",()=>swap(JSON.parse(old)));
+});
 $("tundo").addEventListener("click",()=>{if(undo)undo();undo=null;$("toast").classList.remove("show")});
 $("ovx").addEventListener("click",()=>{msq.shift();if(msq.length)showMs();else $("ov").hidden=true});
 $("ov").addEventListener("click",e=>{if(e.target==$("ov"))$("ovx").click()});
-document.addEventListener("keydown",e=>{if(e.key!="Escape")return;if(!$("ov").hidden)$("ovx").click();else if(!$("sheet").hidden)closeSheet()});
-
-/* ---------- calorie counter ---------- */
-const nf=n=>Math.round(n).toLocaleString();
-const fdOf=k=>day(k).fd||[];
-const kcal=k=>Math.round(fdOf(k).reduce((a,e)=>a+e.c*e.q,0));
-const prot=k=>Math.round(fdOf(k).reduce((a,e)=>a+(e.p||0)*e.q,0));
-const kfmt=v=>v>=1000?(v/1000).toFixed(1)+"k":String(v);
-let sheetMeal=0,shTab="all",pick=null,shList=[];
-const defMeal=()=>{const h=new Date().getHours();return h<11?0:h<16?1:h<21?2:3};
-function applyFeatures(){const fb=document.querySelector('nav button[data-v="food"]');fb.hidden=!S.cal.on;if(!S.cal.on&&!$("v-food").hidden)go("today");const cur=navb.find(x=>x.hasAttribute("aria-current"));if(cur)requestAnimationFrame(()=>movePill(cur))}
-function renderFood(){
- if(!S.cal.on)return;
- const c=S.cal,k=tk(),e=kcal(k),p=prot(k),left=c.goal-e,list=fdOf(k);
- setRing($("cring"),64,e/c.goal);countTo($("cleft"),Math.abs(left));$("cleftl").textContent=left>=0?"kcal left":"kcal over";
- $("cgoalbtn").textContent="Goal "+nf(c.goal);
- $("cstats").innerHTML=[["Eaten",nf(e)+" kcal"],["Goal",nf(c.goal)+" kcal"]].map(([a,b])=>`<div class="stat"><span>${a}</span><strong>${b}</strong></div>`).join("")+`<div class="stat" style="display:block"><div style="display:flex;justify-content:space-between"><span>Protein</span><strong>${p} / ${c.pro} g</strong></div><div class="nu" style="display:block"><div class="meter"><i style="width:${Math.min(100,c.pro?p/c.pro*100:0)}%"></i></div></div></div>`;
- $("cmeals").textContent=list.length+(list.length==1?" item":" items");
- $("meals").innerHTML=MEALS.map((m,mi)=>{const es=list.map((x,i)=>[x,i]).filter(([x])=>x.m==mi),t=es.reduce((a,[x])=>a+x.c*x.q,0);
-  return `<div class="meal"><div class="mh"><strong>${m}</strong><span>${t?nf(t)+" kcal":""}</span><button class="plus" data-addm="${mi}" aria-label="Add to ${m}">+</button></div>${es.map(([x,i])=>`<div class="fe"><div>${esc(x.n)}<small>${x.q!=1?x.q+" × ":""}${esc(x.sv)}</small></div><span>${nf(x.c*x.q)}</span><button class="x" data-fdel="${i}" aria-label="Remove ${esc(x.n)}">✕</button></div>`).join("")}</div>`}).join("");
- const N7=[6,5,4,3,2,1,0],vals=N7.map(n=>kcal(key(back(n)))),mx=Math.max(c.goal*1.25,...vals),got=vals.filter(Boolean);
- $("cbars").innerHTML=`<div class="gl" style="top:${22+110*(1-c.goal/mx)}px"></div>`+N7.map((n,i)=>`<div class="cb${n==0?" t":""}" style="--j:${i}"><i style="height:${vals[i]/mx*100}%"></i><b>${vals[i]?kfmt(vals[i]):"–"}</b>${DAYS[(back(n).getDay()+6)%7][0]}</div>`).join("");
- $("cavg").textContent=(got.length?"Average "+nf(got.reduce((a,b)=>a+b,0)/got.length)+" · ":"")+"dashed line = goal";
- fillGoal();
-}
-function fillGoal(){
- const c=S.cal,pr=c.prof;
- if(document.activeElement!=$("gkcal"))$("gkcal").value=c.goal;
- if(document.activeElement!=$("gpro"))$("gpro").value=c.pro;
- $("gsrc").textContent=c.src=="calc"?"From your details":c.src=="manual"?"Set by you":"Default";
- for(const [id,v] of [["gunit",pr.u],["gsex",pr.sex],["gaim",pr.aim]])for(const b of $(id).children)b.setAttribute("aria-pressed",b.dataset.v==v);
- $("goalcard").classList.toggle("imp",pr.u=="i");$("gwl").textContent=pr.u=="i"?"Weight (lb)":"Weight (kg)";
- for(const [id,f] of [["gage","age"],["gw","w"],["gh","h"],["gft","ft"],["gin","in"]])if(document.activeElement!=$(id))$(id).value=pr[f];
- $("gact").value=pr.act;
- renderGres();
-}
-function goalCalc(){
- const pr=S.cal.prof,a=+pr.age;let w=+pr.w,h=+pr.h;
- if(pr.u=="i"){w=w*.4536;h=(+pr.ft)*30.48+(+pr.in||0)*2.54}
- if(!a||!w||!h)return {msg:"Fill in your age, weight and height to see an estimate."};
- if(a<18)return {msg:"This estimate is made for adults 18 and over."};
- if(a>100||w<35||w>300||h<120||h>230)return {msg:"Check the numbers: they look outside the usual range."};
- const bmr=10*w+6.25*h-5*a+(pr.sex=="m"?5:-161),tdee=bmr*(+pr.act),adj={lose:-500,keep:0,gain:300}[pr.aim]||0,floor=pr.sex=="m"?1500:1200,raw=tdee+adj;
- return {t:Math.max(floor,Math.round(raw/10)*10),p:Math.round(w*(pr.aim=="keep"?1.2:1.6)/5)*5,tdee:Math.round(tdee/10)*10,clamped:raw<floor};
-}
-function renderGres(){
- const r=goalCalc(),aim=S.cal.prof.aim;
- $("gres").innerHTML=r.msg?`<p class="sub" style="margin:0">${r.msg}</p>`:`<div class="goal"><div><small>Suggested daily goal</small><strong>${nf(r.t)} kcal · ${r.p} g protein</strong><small>You use about ${nf(r.tdee)} kcal a day${aim=="lose"?", so this is a gentle deficit of roughly half a kilo a week":aim=="gain"?", plus a small surplus for steady gains":""}.${r.clamped?" Raised to a safe minimum.":""}</small></div><button type="button" id="guse">Use this</button></div>`;
-}
-function recentFoods(){const seen=new Set(),out=[];for(const k of Object.keys(S.log).sort().reverse()){for(const e of (S.log[k].fd||[]).slice().reverse())if(!seen.has(e.n)){seen.add(e.n);out.push([e.n,e.sv,e.c,e.p||0])}if(out.length>=15)break}return out.slice(0,15)}
-function openSheet(mi,tab){sheetMeal=mi==null?defMeal():mi;pick=null;$("fsearch").value="";shTab=tab||(recentFoods().length?"recent":"all");$("sheet").hidden=false;renderSheet();if(tab=="custom")setTimeout(()=>$("cfk").focus(),350);else if(matchMedia("(pointer:fine)").matches)setTimeout(()=>$("fsearch").focus(),350)}
-function closeSheet(){$("sheet").hidden=true;pick=null}
-function renderSheet(){
- $("shh").textContent="Add to "+MEALS[sheetMeal];
- $("shmeal").innerHTML=MEALS.map((m,i)=>`<button data-sm="${i}" aria-pressed="${i==sheetMeal}">${m}</button>`).join("");
- const q=$("fsearch").value.trim().toLowerCase();
- $("shtabs").innerHTML=[["recent","Recent"],["all","All foods"],["my","My foods"],["custom","Custom"]].map(([t,l])=>`<button data-tab="${t}" aria-pressed="${!q&&shTab==t}">${l}</button>`).join("");
- const custom=!q&&shTab=="custom";$("fcustom").hidden=!custom;$("flist").hidden=custom;
- let groups=false;
- if(q)shList=[...S.cal.my,...FOODS].filter(f=>f[0].toLowerCase().includes(q)).sort((a,b)=>b[0].toLowerCase().startsWith(q)-a[0].toLowerCase().startsWith(q)).slice(0,40);
- else if(shTab=="recent")shList=recentFoods();else if(shTab=="my")shList=S.cal.my;else{shList=FOODS;groups=true}
- const empty=q?`<div class="empty">No match for "${esc(q)}". <button class="ghost" data-tab="custom">Add it yourself</button></div>`:shTab=="recent"?`<div class="empty">Foods you add will show here.</div>`:`<div class="empty">Add your own foods under Custom, like a family recipe, and they'll be saved here.</div>`;
- $("flist").innerHTML=shList.length?shList.map((f,i)=>(groups&&(i==0||shList[i-1][4]!=f[4])?`<div class="fcat">${esc(f[4])}</div>`:"")+`<div class="fi"><button data-fi="${i}">${esc(f[0])}<small>${esc(f[1])}${f[3]?" · "+f[3]+" g protein":""}</small></button><span>${nf(f[2])} kcal</span><button class="plus" data-fq="${i}" aria-label="Add one ${esc(f[0])}">+</button></div>`).join(""):empty;
- renderPick();
-}
-function renderPick(){
- const el=$("pick");if(!pick){el.hidden=true;return}el.hidden=false;const f=pick.f;
- el.innerHTML=`<div class="ph"><strong>${esc(f[0])}</strong><span>${nf(f[2]*pick.q)} kcal</span></div><div class="qty"><button class="q" data-qd="-0.5" aria-label="Less">−</button><output>${pick.q}</output><button class="q" data-qd="0.5" aria-label="More">+</button><span class="sub">× ${esc(f[1])}</span><button class="btn" id="padd">Add to ${MEALS[sheetMeal]}</button></div>`;
-}
-function addFood(f,q){const d=edit(tk());d.fd=d.fd||[];d.fd.push({n:f[0],sv:f[1],c:+f[2],p:+f[3]||0,q,m:sheetMeal});save();renderFood();renderToday();toast("Added "+f[0]+" · "+nf(f[2]*q)+" kcal");buzz(10);setTimeout(()=>checkMs(),600)}
-$("fadd").addEventListener("click",()=>openSheet());
-$("fquick").addEventListener("click",()=>openSheet(null,"custom"));
-$("cgoalbtn").addEventListener("click",()=>{$("goalcard").scrollIntoView({behavior:RM?"auto":"smooth",block:"center"});setTimeout(()=>$("gkcal").focus({preventScroll:true}),400)});
-$("meals").addEventListener("click",e=>{
- const a=e.target.closest("[data-addm]");if(a){openSheet(+a.dataset.addm);return}
- const x=e.target.closest("[data-fdel]");if(x){const d=edit(tk()),i=+x.dataset.fdel,[gone]=d.fd.splice(i,1);save();renderFood();renderToday();toast("Removed "+gone.n,()=>{d.fd.splice(i,0,gone);save();renderFood();renderToday()})}});
-$("sheet").addEventListener("click",e=>{
- if(e.target==$("sheet")){closeSheet();return}
- const sm=e.target.closest("[data-sm]");if(sm){sheetMeal=+sm.dataset.sm;renderSheet();return}
- const tb=e.target.closest("[data-tab]");if(tb){const q=$("fsearch").value.trim();shTab=tb.dataset.tab;if(shTab=="custom"&&q){$("cfn").value=q}$("fsearch").value="";pick=null;renderSheet();if(shTab=="custom")$("cfk").focus();return}
- const fq=e.target.closest("[data-fq]");if(fq){addFood(shList[+fq.dataset.fq],1);burst(fq,12,40);return}
- const fi=e.target.closest("[data-fi]");if(fi){pick={f:shList[+fi.dataset.fi],q:1};renderPick();$("pick").scrollIntoView({block:"nearest"});return}
- const qd=e.target.closest("[data-qd]");if(qd&&pick){pick.q=Math.max(.5,Math.min(20,pick.q+ +qd.dataset.qd));renderPick();return}
- if(e.target.closest("#padd")&&pick){addFood(pick.f,pick.q);burst($("padd"),18,70);pick=null;setTimeout(closeSheet,250)}
-});
-$("shx").addEventListener("click",closeSheet);
-$("fsearch").addEventListener("input",()=>{pick=null;renderSheet()});
-$("fcustom").addEventListener("submit",e=>{e.preventDefault();const k=Math.round(+$("cfk").value);if(!(k>0)){toast("Enter the calories");$("cfk").focus();return}
- const n=$("cfn").value.trim(),f=[n||"Quick add",$("cfs").value.trim()||"1 serving",k,Math.round(+$("cfp").value)||0];
- if(n){S.cal.my=[f,...S.cal.my.filter(x=>x[0].toLowerCase()!=n.toLowerCase())].slice(0,60)}
- addFood(f,1);for(const id of ["cfn","cfk","cfp","cfs"])$(id).value="";closeSheet()});
-$("gkcal").addEventListener("change",e=>{const v=Math.round(+e.target.value);if(!(v>=800&&v<=6000)){toast("Pick a goal between 800 and 6,000 kcal");fillGoal();return}S.cal.goal=v;S.cal.src="manual";save();renderFood();renderToday()});
-$("gpro").addEventListener("change",e=>{const v=Math.round(+e.target.value);if(!(v>=0&&v<=400)){fillGoal();return}S.cal.pro=v;S.cal.src=S.cal.src=="default"?"manual":S.cal.src;save();renderFood()});
-for(const [id,f] of [["gage","age"],["gw","w"],["gh","h"],["gft","ft"],["gin","in"]])$(id).addEventListener("input",e=>{S.cal.prof[f]=e.target.value;save();renderGres()});
-$("gact").addEventListener("change",e=>{S.cal.prof.act=e.target.value;save();renderGres()});
-for(const [id,f] of [["gunit","u"],["gsex","sex"],["gaim","aim"]])$(id).addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;const pr=S.cal.prof,v=b.dataset.v;
- if(f=="u"&&v!=pr.u){if(v=="i"){if(pr.w)pr.w=String(Math.round(pr.w/.4536));if(pr.h){const ti=pr.h/2.54;pr.ft=String(Math.floor(ti/12));pr.in=String(Math.round(ti%12))}}else{if(pr.w)pr.w=String(Math.round(pr.w*.4536));if(pr.ft)pr.h=String(Math.round(pr.ft*30.48+(+pr.in||0)*2.54))}}
- pr[f]=v;save();fillGoal()});
-$("gres").addEventListener("click",e=>{if(!e.target.closest("#guse"))return;const r=goalCalc();if(r.msg)return;S.cal.goal=r.t;S.cal.pro=r.p;S.cal.src="calc";save();renderFood();renderToday();toast("Daily goal set to "+nf(r.t)+" kcal");burst($("cring"),24,90)});
-$("calon").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;S.cal.on=b.dataset.v=="1";save();render();toast(S.cal.on?"Calorie counter on":"Calorie counter hidden")});
+document.addEventListener("keydown",e=>{if(e.key!="Escape")return;if(!$("ov").hidden)$("ovx").click()});
 
 /* ---------- navigation ---------- */
 const navb=[...document.querySelectorAll("nav button")];
@@ -561,14 +437,14 @@ function go(v){
  const b=navb.find(x=>x.dataset.v==v);if(!b)return;
  for(const x of navb)x.removeAttribute("aria-current");b.setAttribute("aria-current","page");movePill(b);
  for(const s of document.querySelectorAll(".view")){const on=s.id=="v-"+v;if(on&&s.hidden){s.hidden=false;s.classList.remove("enter");void s.offsetWidth;s.classList.add("enter")}else if(!on)s.hidden=true}
- if(v=="review")renderReview();if(v=="today")renderToday();if(v=="food")renderFood();window.scrollTo({top:0,behavior:RM?"auto":"smooth"});
+ if(v=="review")renderReview();if(v=="today")renderToday();window.scrollTo({top:0,behavior:RM?"auto":"smooth"});
 }
 for(const b of navb)b.addEventListener("click",()=>go(b.dataset.v));
 const ro=new ResizeObserver(()=>movePill(navb.find(x=>x.hasAttribute("aria-current"))));ro.observe(document.querySelector("nav"));
 document.querySelectorAll(".view").forEach(v=>v.querySelectorAll(".card").forEach((c,i)=>c.style.setProperty("--i",i)));
 
 let lastDay=tk();
-document.addEventListener("visibilitychange",()=>{if(document.hidden)return;if(S.fo.end&&Date.now()>=S.fo.end)fDone();if(tk()!=lastDay){lastDay=tk();render()}ptTick(true)});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)return;if(tk()!=lastDay){lastDay=tk();render()}ptTick(true)});
 render();
 checkMs(true);
 /* Cloud sync: on claude.ai, keeps data in the signed-in person's private db space.
@@ -603,7 +479,7 @@ async function cloudInit(){
   const docs={};snap.docs.forEach(d=>{const x=d.data();if(x&&typeof x.v=="string"){docs[d.id]=x.v;csent[d.id]=x.v}});
   if(docs.core){
    try{const j=JSON.parse(docs.core);j.log={};for(const k in docs)if(k.startsWith("d-"))j.log[k.slice(2)]=JSON.parse(docs[k]);
-    const keepFocus=S.fo;norm(j);if(!S.fo.end&&keepFocus.end)S.fo=keepFocus;
+    norm(j);
     try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}render()}catch(e){}
    cready=true;syncNote("ok");
   }else{cready=true;syncNote("ok")}
@@ -612,7 +488,6 @@ async function cloudInit(){
 }
 cloudInit();
 setInterval(()=>ptTick(false),1000);
-if(S.fo.end){if(Date.now()>=S.fo.end)fDone();else ftimer=setInterval(fTick,250)}
 requestAnimationFrame(()=>movePill(navb[0]));
 }
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
