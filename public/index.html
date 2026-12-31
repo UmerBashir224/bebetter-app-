@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="boot">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -16,6 +16,7 @@
 <meta name="claude:search" content="BeBetter is a daily self-improvement app for Muslims: prayer times with a countdown to the next prayer, the five daily prayers checklist, habits on chosen days, mood and journal check-ins, milestones, a verse of the Quran each day, a tasbih counter, Quranic duas and a weekly review. The day is grouped by the five prayers, with habits under the prayer they follow and a ten-pointed star that fills as the day is completed. It has a tilework look, switchable colour palettes and light or dark mode.">
 <link rel="preload" href="fonts/readex-pro-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
+<noscript><style>.boot .wrap{visibility:visible}</style></noscript>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--a2)"/><stop offset="1" style="stop-color:var(--a)"/></linearGradient><linearGradient id="bgg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--a2)"/><stop offset="1" style="stop-color:var(--a)"/></linearGradient></defs></svg>
@@ -31,26 +32,19 @@
  </header>
  <div class="grid">
   <div class="col">
+   <div class="sec ask" id="ask" hidden></div>
    <div id="secs"></div>
    <div class="sec" id="hbox">
-    <div id="habits" hidden></div>
     <p class="note" id="hrest" hidden></p>
     <p class="note" id="snote" hidden>Showing sample history so you can see streaks. Clear it in Settings.</p>
-    <form class="add" id="hadd" hidden>
-     <input id="hname" maxlength="40" placeholder="e.g. Gym 45 minutes" autocomplete="off" aria-label="New habit">
-     <label class="f" for="hpr">When<select id="hpr"></select></label>
-     <div class="days" id="hdays" role="group" aria-label="Days for the new habit"></div>
-     <button class="btn">Add</button><button type="button" class="ghost" id="hcancel">Cancel</button>
-    </form>
-    <div class="hbtns"><button class="out" id="hnew" aria-expanded="false" aria-controls="hadd">Add a habit</button><button class="out" id="hedit">Edit habits</button></div>
+    <button class="out" id="hnew">Add a habit</button>
    </div>
   </div>
   <div class="col">
-   <div class="sec">
+   <div class="sec" id="tsec">
     <div class="ch"><h2>Today's tasks</h2><span class="sub" id="tcount"></span></div>
-    <div class="rows" id="tasks"></div>
+    <div class="rows tl" id="tasks"></div>
     <button class="ghost carry" id="tcarry" hidden></button>
-    <form class="add" id="tadd"><input id="tname" maxlength="80" placeholder="Add a task for today" autocomplete="off" aria-label="New task"><button class="btn">Add</button></form>
    </div>
    <div class="sec">
     <div class="ch"><h2>Verse of the day</h2></div>
@@ -66,26 +60,39 @@
  </div>
 </section>
 
-<section class="view" id="v-dhikr" hidden>
- <header class="band"><div class="bt"><h1 tabindex="-1">Dhikr</h1><button class="gear" data-go="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M18 7h2M4 17h3M12 17h8"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/></svg></button></div></header>
+<section class="view" id="v-plan" hidden>
+ <header class="band"><div class="bt"><h1 tabindex="-1">Plan</h1><button class="gear" data-go="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M18 7h2M4 17h3M12 17h8"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/></svg></button></div></header>
  <div class="grid">
-  <div class="col"><div class="card stick">
-   <div class="ch"><h2>Tasbih</h2><span class="sub" id="ttoday"></span></div>
-   <div class="chips" id="tmodes"></div>
-   <div class="tas">
-    <p class="ar" id="tar" lang="ar"></p>
-    <div><strong id="ttr"></strong> <span class="sub" id="tmean"></span></div>
-    <button class="bead" id="bead" aria-label="Count one"><svg viewBox="0 0 200 200"><circle class="tr" cx="100" cy="100" r="94"/><circle class="fg" id="tring" cx="100" cy="100" r="94"/></svg><span class="core"><b id="tn">0</b><small id="tof">of 33</small></span></button>
-    <div class="phase" id="tphase"></div>
-    <div class="trow"><div class="seg" id="ttarget"><button data-t="33">33</button><button data-t="100">100</button></div><button class="ghost" id="treset">Reset</button></div>
-    <p class="sub" style="margin:4px 0 0">Tap the bead, or press the space bar.</p>
+  <div class="col">
+   <div class="wk" id="wk" role="group" aria-label="Day"></div>
+   <div class="sec">
+    <div class="ch"><h2 id="pday"></h2><span class="sub" id="phij"></span></div>
+    <p class="fst" id="pfast" hidden></p>
+    <div class="rows tl" id="ptasks"></div>
+    <form class="add" id="tadd"><input id="tname" maxlength="80" placeholder="Add a task" autocomplete="off" aria-label="New task"><button class="btn">Add</button></form>
+    <p class="note" id="phab"></p>
    </div>
-  </div></div>
-  <div class="col"><div class="card">
-   <div class="ch"><h2>Duas from the Quran</h2><span class="sub" id="dcount"></span></div>
-   <div class="chips" id="dcats"></div>
-   <div id="duas"></div>
-  </div></div>
+   <div class="sec">
+    <div class="ch"><h2>Coming up</h2></div>
+    <div class="ups" id="ups"></div>
+    <p class="note">Dates follow the Umm al-Qura calendar. Your mosque may be a day different.</p>
+   </div>
+  </div>
+  <div class="col">
+   <div class="sec">
+    <div class="ch"><h2>Your habits</h2></div>
+    <div id="habits"></div>
+    <form class="hf" id="hadd" hidden>
+     <label class="f" for="hname">Habit<input type="text" id="hname" maxlength="40" placeholder="e.g. Gym" autocomplete="off"></label>
+     <div class="two"><label class="f" for="hg">Amount (optional)<input type="number" id="hg" min="1" max="9999" step="1" inputmode="numeric" placeholder="45"></label><label class="f" for="hu">Unit<input type="text" id="hu" maxlength="16" list="units" placeholder="minutes" autocomplete="off"></label></div>
+     <label class="f" for="hpr">When<select id="hpr"></select></label>
+     <div class="days" id="hdays" role="group" aria-label="Days for the new habit"></div>
+     <div class="two"><button class="btn">Add</button><button type="button" class="ghost" id="hcancel">Cancel</button></div>
+    </form>
+    <datalist id="units"><option value="minutes"><option value="pages"><option value="glasses"><option value="times"><option value="hours"></datalist>
+    <button class="out" id="hnew2">Add a habit</button>
+   </div>
+  </div>
  </div>
 </section>
 
@@ -93,43 +100,63 @@
  <header class="band"><div class="bt"><h1 tabindex="-1">Progress</h1><button class="gear" data-go="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M18 7h2M4 17h3M12 17h8"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/></svg></button></div></header>
  <div class="grid">
   <div class="col">
-   <div class="card">
-    <div class="ch"><h2>This week</h2><span class="sub" id="rwk"></span></div>
-    <div id="lastgoal"></div>
-    <div class="big" id="rbig"></div>
-    <div class="insight" id="rins"></div>
+   <div class="sec" id="ybox">
+    <div class="ch"><div><h2 id="yt"></h2><span class="sub" id="yline"></span></div><button class="ghost" id="yfull" aria-pressed="false">See it finished</button></div>
+    <div class="yr"><div class="ym" id="ym" aria-hidden="true"></div><svg id="ysvg" viewBox="0 0 304 304" role="img" aria-labelledby="yt yline"></svg></div>
+    <div class="ykey" id="ykey"></div>
+    <div class="ynav"><button class="ghost" id="yprev"></button><button class="ghost" id="ynext"></button></div>
+    <details><summary>What counts as a kept day?</summary><p class="sub">You prayed all five, and did at least half of that day's habits. If you prayed but missed most habits, a grace day covers it by itself. You get 3 each Islamic month. Grace never covers a prayer.</p></details>
    </div>
-   <div class="card">
-    <div class="ch"><h2>Milestones</h2><span class="sub" id="mscount"></span></div>
-    <div class="bgrid" id="msgot"></div>
-    <h3 class="h3">Next up</h3>
-    <div class="nextup" id="msnext"></div>
+   <div class="nums" id="nums"></div>
+   <div class="sec">
+    <div class="ch"><h2>Prayers to make up</h2><button class="ghost" id="qedit"></button></div>
+    <div id="qada"></div>
    </div>
-   <div class="card">
-    <div class="ch"><h2>Weekly reflection</h2><span class="saved" id="rsaved">Saved</span></div>
-    <label class="f" for="rv-good">What went well this week?<textarea id="rv-good" placeholder="e.g. Prayed Fajr on time every day"></textarea></label>
-    <label class="f" for="rv-imp">What will you improve?<textarea id="rv-imp" placeholder="e.g. Sleep earlier so Fajr is easier"></textarea></label>
-    <label class="f" for="rv-goal">One goal for next week<input type="text" id="rv-goal" maxlength="80" placeholder="e.g. Read 2 pages of Quran daily"></label>
+   <div class="sec">
+    <div class="ch"><h2>Habits, last 30 days</h2></div>
+    <div id="hbars"></div>
    </div>
   </div>
   <div class="col">
-   <div class="card">
-    <div class="ch"><h2>Mood, last 14 days</h2><span class="sub" id="mavg"></span></div>
+   <div class="sec">
+    <div class="ch"><h2>This week</h2><span class="sub" id="rwk"></span></div>
+    <div id="lastgoal"></div>
+    <div class="insight" id="rins"></div>
+   </div>
+   <details class="sec"><summary><h2>Milestones</h2><span class="sub" id="mscount"></span></summary>
+    <div class="bgrid" id="msgot"></div>
+    <h3 class="h3">Next up</h3>
+    <div class="nextup" id="msnext"></div>
+   </details>
+   <details class="sec"><summary><h2>Prayers, last 14 days</h2></summary><div id="sbars"></div></details>
+   <details class="sec"><summary><h2>Mood and journal</h2><span class="sub" id="jcount"></span></summary>
+    <p class="sub" id="mavg"></p>
     <div class="mchart" id="mchart"></div>
     <div class="mlab" id="mlab"></div>
-   </div>
-   <div class="card">
-    <div class="ch"><h2>Journal</h2><span class="sub" id="jcount"></span></div>
     <div class="jl" id="jlist"></div>
-   </div>
-   <div class="card">
-    <div class="ch"><h2>Last 5 weeks</h2><span class="sub">Prayers and habits combined</span></div>
-    <div class="heat" id="heat"></div>
-    <div class="legend">Less<i style="background:var(--line)"></i><i style="background:color-mix(in oklab,var(--a) 35%,var(--line))"></i><i style="background:color-mix(in oklab,var(--a) 70%,var(--line))"></i><i style="background:var(--a)"></i>More</div>
-   </div>
-   <div class="card"><div class="ch"><h2>Prayers, last 14 days</h2></div><div id="sbars"></div></div>
-   <div class="card"><div class="ch"><h2>Habits, last 14 days</h2><span class="sub">Hollow = rest day</span></div><div id="hbars"></div></div>
+   </details>
+   <details class="sec"><summary><h2>Weekly reflection</h2><span class="saved" id="rsaved">Saved</span></summary>
+    <label class="f" for="rv-good">What went well this week?<textarea id="rv-good" placeholder="e.g. Prayed Fajr on time every day"></textarea></label>
+    <label class="f" for="rv-imp">What will you improve?<textarea id="rv-imp" placeholder="e.g. Sleep earlier so Fajr is easier"></textarea></label>
+    <label class="f" for="rv-goal">One goal for next week<input type="text" id="rv-goal" maxlength="80" placeholder="e.g. Read 2 pages of Quran daily"></label>
+   </details>
   </div>
+ </div>
+</section>
+
+<section class="view" id="v-dhikr" hidden>
+ <header class="band tb"><div class="bt"><h1 tabindex="-1">Dhikr</h1><button class="gear" data-go="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M18 7h2M4 17h3M12 17h8"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/></svg></button></div>
+  <div class="chips" id="tmodes"></div>
+  <p class="ar" id="tar" lang="ar"></p>
+  <p class="tt"><strong id="ttr"></strong><span id="tmean"></span></p>
+  <button class="bead" id="bead" aria-label="Count one"><svg viewBox="0 0 200 200" id="beads" aria-hidden="true"></svg><span class="core"><b id="tn">0</b><small id="tof">of 33</small></span></button>
+  <div class="phase" id="tphase"></div>
+  <div class="tc"><div class="seg" id="ttarget"><button data-t="33">33</button><button data-t="100">100</button></div><button class="ghost" id="treset">Reset</button><span id="ttoday"></span></div>
+ </header>
+ <div class="one">
+  <div class="ch"><h2>Duas from the Quran</h2><span class="sub" id="dcount"></span></div>
+  <div class="chips" id="dcats"></div>
+  <div id="duas"></div>
  </div>
 </section>
 
@@ -169,6 +196,7 @@
 
 <nav aria-label="Main">
  <button data-v="today" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 1.5l3 3.200h4.300V9l3.200 3-3.200 3v4.300H15l-3 3.200-3-3.200H4.700V15l-3.200-3 3.200-3V4.700H9z"/></svg><span>Today</span></button>
+ <button data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h8"/></svg><span>Plan</span></button>
  <button data-v="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Progress</span></button>
  <button data-v="dhikr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke-dasharray=".1 6.180"/></svg><span>Dhikr</span></button>
 </nav>
@@ -193,6 +221,7 @@
 <script src="data/duas.js"></script>
 <script src="data/cities.js"></script>
 <script src="prayer-times.js"></script>
+<script src="year.js"></script>
 <script src="backup.js"></script>
 <script src="app.js"></script>
 </body>

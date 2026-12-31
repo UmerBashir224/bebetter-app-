@@ -3,9 +3,10 @@
 A calm daily companion for Muslims who want to grow a little every day.
 
 - **First run**: pick your city and a few habits, or restore a backup
-- **Today**: the day grouped by the five prayers, each with its time and the habits that follow it, a countdown to the next prayer, a ten-pointed star that fills as you go, late prayers marked, habits on chosen days with streaks, daily tasks, mood check-in and a daily journal prompt, verse of the day
-- **Dhikr**: tasbih counter (after-salah 33/33/34 or single phrases) and 20 duas from the Quran
-- **Progress**: weekly stats and insights, milestone badges with progress to the next ones, 14-day mood chart, journal history, reflection prompts, 5-week heat map
+- **Today**: the day grouped by the five prayers, each with its time and the habits that follow it, a countdown to the next prayer, a ten-pointed star that fills as you go, today's tasks, verse of the day, mood and journal
+- **Plan**: tasks for the week ahead, Sunnah fasting days, Islamic dates coming up, and your habits (amounts, days and the prayer they follow)
+- **Dhikr**: a ring of beads to count on (after-salah 33/33/34 or single phrases) and 20 duas from the Quran
+- **Progress**: your Islamic year as a tile pattern, one star per kept day; days in a row, grace days, prayers to make up, 30-day habit rates, weekly insights, milestones, mood, journal and reflection
 - **Settings**: city for prayer times (search or use location), calculation method and Asr time, nine palettes, any custom colour, light/dark/auto
 
 Prayer times are calculated on the device from the city's coordinates (Muslim World League, ISNA, Egypt, Umm al-Qura, Karachi, Gulf and Singapore methods, Standard or Hanafi Asr, angle-based rule for high latitudes). No prayer-time service is called.
@@ -20,6 +21,7 @@ public/
   styles.css             all styles (tilework look, palettes, animations)
   app.js                 app logic
   prayer-times.js        prayer time maths
+  year.js                the Islamic year, kept days and grace days
   backup.js              reads and checks backup files
   fonts/                 Readex Pro, Reem Kufi and Amiri Quran
   data/verses.js         daily verses
