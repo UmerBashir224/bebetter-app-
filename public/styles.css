@@ -16,7 +16,7 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Readex Pro",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--deep);color:var(--ink);font:16px/1.5 "Readex Pro",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;transition:transform .15s var(--spring)}
 button:active{transform:scale(.96)}
@@ -119,12 +119,14 @@ label.f{display:grid;gap:6px;font-weight:600;font-size:14px;margin-top:12px}
 @media(max-width:600px){.card{padding:18px}}
 /* page frame */
 .boot .wrap,.boot nav{visibility:hidden} /* until app.js has drawn the first screen, so nothing jumps */
-.wrap{max-width:1080px;margin:0 auto;padding:0 var(--pad) calc(110px + env(safe-area-inset-bottom))}
+/* iOS tints the strip behind the clock from the page background or whatever is fixed at the top, so both are the header colour. The page itself is painted here instead. */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:var(--deep);z-index:4;pointer-events:none}
+.wrap{max-width:1080px;min-height:100%;margin:0 auto;padding:0 var(--pad) calc(110px + env(safe-area-inset-bottom));background:var(--bg);box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(0 -100vmax)}
 h1,h2,h3,.big strong,.bead b,.bdg text{font-family:var(--head)}
 h1,h2,h3{word-spacing:.12em}
 h1{font-size:26px;line-height:1.2;margin:0;font-weight:600}
 h2{font-size:20px;line-height:1.2;margin:0;font-weight:600}
-.band{background:var(--deep);color:#fff;margin:0 calc(50% - 50vw) 20px;padding:max(14px,env(safe-area-inset-top)) max(var(--pad),calc(50vw - 540px + var(--pad))) 14px}
+.band{background:var(--deep);color:#fff;margin:0 calc(50% - 50vw) 20px;padding:max(14px,calc(env(safe-area-inset-top) + 10px)) max(var(--pad),calc(50vw - 540px + var(--pad))) 14px}
 .band :focus-visible{outline-color:var(--gold)}
 .bt{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
 .hero .bt p{flex:1}
@@ -288,7 +290,7 @@ select{appearance:auto}
 .nu .meter i{display:block;height:100%;background:var(--grad);border-radius:3px}
 .nu>span{color:var(--mut);font-size:13px;white-space:nowrap}
 /* first-run setup */
-.setup{position:fixed;inset:0;z-index:5;overflow-y:auto;overscroll-behavior:contain;display:grid;place-items:center;padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));background:var(--bg);}
+.setup{position:fixed;inset:0;z-index:5;overflow-y:auto;overscroll-behavior:contain;display:grid;place-items:center;padding:max(20px,calc(env(safe-area-inset-top) + 10px)) 16px max(20px,env(safe-area-inset-bottom));background:var(--bg);}
 .suc{width:min(460px,100%);animation:cin .6s cubic-bezier(.2,.8,.2,1) both}
 .suc h2{font-size:30px;line-height:1.1;font-weight:700;margin:14px 0 4px}
 .suc h3{font-size:17px;margin:0;font-weight:700}
